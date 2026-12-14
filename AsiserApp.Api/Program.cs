@@ -10,6 +10,7 @@ using AsiserApp.Api.Recargos;
 using AsiserApp.Api.Servicios;
 using AsiserApp.Api.Usuarios;
 using FluentValidation;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -21,7 +22,7 @@ builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddSingleton(TimeProvider.System);
 
-// MySQL en Hostinger. La cadena de conexión va en User Secrets (desarrollo) o variables de entorno (producción), nunca en appsettings.
+// MariaDB (en el VPS, junto a la API). La cadena de conexión va en User Secrets (desarrollo) o variables de entorno (producción), nunca en appsettings.
 var conexion = builder.Configuration.GetConnectionString("Default")
     ?? throw new InvalidOperationException("Falta la cadena de conexión ConnectionStrings:Default.");
 var versionMySql = builder.Configuration["MySql:Version"] is { Length: > 0 } version
@@ -72,20 +73,28 @@ builder.Services.AddRateLimiter(options =>
             _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
 });
 
+// En el VPS la API corre detrás de Nginx: la IP real y el esquema (https) llegan en X-Forwarded-*.
+// Solo se aceptan desde el propio servidor (loopback, valor por defecto de KnownProxies).
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
+
 var app = builder.Build();
 
+app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
-{
     app.MapOpenApi();
 
+// En desarrollo siempre; en el servidor solo si se activa BaseDatos:MigrarAlIniciar (variable BaseDatos__MigrarAlIniciar).
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("BaseDatos:MigrarAlIniciar"))
+{
     using var scope = app.Services.CreateScope();
     await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
 }
 
-else
+if (!app.Environment.IsDevelopment())
 {
     app.UseHsts();
     app.UseHttpsRedirection();
