@@ -66,18 +66,31 @@ cd AsiserApp.Api
 dotnet ef migrations add NombreDelCambio -o Infrastructure/Migrations
 ```
 
-## Generar el APK
+## Producción
 
-La dirección de la API se fija al compilar con `ApiUrl`:
+- API: `https://aliadasasiser.tech` (VPS de Hostinger, Ubuntu 24.04, Nginx + Let's Encrypt).
+- La API corre como servicio `asiser` (systemd); los secretos están en `/etc/asiser/asiser.env` del servidor.
+- Base de datos MariaDB 11.8 en el mismo VPS; respaldo diario de la base y las fotos en `/var/backups/asiser` (14 días).
+
+Para publicar una nueva versión de la API:
 
 ```powershell
-dotnet publish AsiserApp/AsiserApp.csproj -f net9.0-android -c Release -p:ApiUrl=https://tu-dominio/ -p:ApplicationVersion=1
+dotnet publish AsiserApp.Api/AsiserApp.Api.csproj -c Release -r linux-x64 --self-contained false -o publicar-api
 ```
 
-El APK queda en `AsiserApp/bin/Release/net9.0-android/publish/`. Los instaladores no se suben al repositorio.
+Copiar el contenido de `publicar-api` a `/var/www/asiser` en el servidor y reiniciar con `systemctl restart asiser`. Las migraciones pendientes se aplican al iniciar.
+
+## Generar el APK
+
+El APK se firma con la llave de Aliadas Cargo, que **no** está en el repositorio (se guarda aparte, con respaldo). Todas las versiones deben firmarse con la misma llave o Android no deja actualizar la app.
+
+```powershell
+.\scripts\publicar-apk.ps1 -Version 14
+```
+
+El script pide la contraseña de la llave (o la toma de la variable `ASISER_FIRMA_CLAVE`) y deja el instalador en `instaladores/AliadasCargo.apk`. En Release la app apunta a `https://aliadasasiser.tech/` y solo permite HTTPS. Cada versión nueva necesita un número de versión mayor al anterior.
 
 ## Pendiente para producción
 
-- Desplegar la API en el VPS (Nginx + HTTPS con Let's Encrypt, secretos en variables de entorno, copias de seguridad de la base de datos y de las fotos).
-- APK final apuntando al dominio y firmado con el keystore de la empresa (el keystore nunca va al repositorio).
+- Copias de seguridad fuera del VPS (backups de Hostinger o almacenamiento externo).
 - Versión web para usar desde el navegador.

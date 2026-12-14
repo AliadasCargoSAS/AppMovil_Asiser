@@ -37,3 +37,4 @@ Thumbs.db
 
 # Fotos de los servicios (datos reales, van en el servidor, no en el repositorio)
 App_Data/
+publicar-api/
