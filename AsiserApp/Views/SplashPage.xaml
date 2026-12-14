@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AsiserApp.ViewModels"
+             x:Class="AsiserApp.Views.SplashPage"
+             x:DataType="vm:SplashViewModel"
+             Style="{StaticResource PaginaBase}"
+             BackgroundColor="{StaticResource Surface}">
+
+    <Grid x:Name="Contenido" RowDefinitions="*,Auto,*">
+
+        <!-- Símbolo: se arma con sus dos piezas (medidas proporcionales al logo original) -->
+        <Grid Grid.Row="1" HorizontalOptions="Center">
+            <Ellipse x:Name="Onda"
+                     WidthRequest="200" HeightRequest="200"
+                     Fill="{StaticResource PrimarySoft}"
+                     HorizontalOptions="Center" VerticalOptions="Center" />
+
+            <AbsoluteLayout x:Name="Simbolo" WidthRequest="200" HeightRequest="204">
+                <Image x:Name="Pieza"
+                       Source="logo_pieza.png"
+                       AbsoluteLayout.LayoutBounds="13.2,13.2,186.8,190.7" />
+                <Image x:Name="Cuadro"
+                       Source="logo_cuadro.png"
+                       AbsoluteLayout.LayoutBounds="0,0,115.2,111.3" />
+            </AbsoluteLayout>
+        </Grid>
+
+        <VerticalStackLayout Grid.Row="2" Spacing="{StaticResource Espacio32}" Padding="0,32,0,0">
+            <Image x:Name="Texto"
+                   Source="logo_texto.png"
+                   WidthRequest="230" HeightRequest="101"
+                   SemanticProperties.Description="Aliadas Cargo" />
+
+            <HorizontalStackLayout x:Name="Puntos" Spacing="8" HorizontalOptions="Center" Opacity="0">
+                <Ellipse x:Name="Punto1" WidthRequest="8" HeightRequest="8" Fill="{StaticResource Primary}" />
+                <Ellipse x:Name="Punto2" WidthRequest="8" HeightRequest="8" Fill="{StaticResource Primary}" />
+                <Ellipse x:Name="Punto3" WidthRequest="8" HeightRequest="8" Fill="{StaticResource Primary}" />
+            </HorizontalStackLayout>
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

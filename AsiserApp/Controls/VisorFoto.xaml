@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Foto en pantalla completa sobre la página. Se cierra tocando la X o el fondo. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             xmlns:converters="clr-namespace:AsiserApp.Converters"
+             x:Class="AsiserApp.Controls.VisorFoto"
+             x:Name="Root"
+             x:DataType="controls:VisorFoto"
+             IsVisible="False"
+             ZIndex="90">
+    <ContentView.Resources>
+        <converters:BytesAImagenConverter x:Key="BytesAImagen" />
+    </ContentView.Resources>
+    <Grid BackgroundColor="#EE07141C" RowDefinitions="Auto,*,Auto" Padding="12">
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer Command="{Binding ComandoCerrar, Source={x:Reference Root}}" />
+        </Grid.GestureRecognizers>
+        <Border WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 22"
+                BackgroundColor="#33FFFFFF" HorizontalOptions="End" Margin="0,24,0,0"
+                SemanticProperties.Description="Cerrar foto">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding ComandoCerrar, Source={x:Reference Root}}" />
+            </Border.GestureRecognizers>
+            <Label Text="✕" FontSize="20" TextColor="{StaticResource White}"
+                   HorizontalOptions="Center" VerticalOptions="Center" />
+        </Border>
+        <Image Grid.Row="1" Source="{Binding Foto, Source={x:Reference Root}, Converter={StaticResource BytesAImagen}}"
+               Aspect="AspectFit" Margin="0,12" SemanticProperties.Description="Foto del registro fotográfico" />
+        <Label Grid.Row="2" Text="Toca para cerrar" FontSize="13" TextColor="#CCFFFFFF"
+               HorizontalOptions="Center" Margin="0,0,0,16" />
+    </Grid>
+</ContentView>

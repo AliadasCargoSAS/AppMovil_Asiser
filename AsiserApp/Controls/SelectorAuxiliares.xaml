@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Selector de auxiliares con buscador: arriba los elegidos, abajo un campo que despliega y filtra la lista.
+     Solo cambia AuxiliarOpcion.Seleccionado; quien lo usa escucha esos cambios. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             xmlns:models="clr-namespace:AsiserApp.Models"
+             x:Class="AsiserApp.Controls.SelectorAuxiliares"
+             x:Name="Root"
+             x:DataType="controls:SelectorAuxiliares">
+    <VerticalStackLayout Spacing="{StaticResource Espacio8}">
+
+        <!-- Elegidos -->
+        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Elegidos, Source={x:Reference Root}}">
+            <BindableLayout.EmptyView>
+                <Label Text="Aún no has elegido auxiliares." Style="{StaticResource TextoAyuda}" Margin="2,0,0,4" />
+            </BindableLayout.EmptyView>
+            <BindableLayout.ItemTemplate>
+                <DataTemplate x:DataType="models:AuxiliarOpcion">
+                    <Border Style="{StaticResource TarjetaFila}" Margin="0,0,0,6" Padding="10,6" StrokeThickness="1.5"
+                            BackgroundColor="{StaticResource PrimarySoft}" Stroke="{StaticResource Primary}">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Espacio12}">
+                            <controls:Avatar Nombre="{Binding Nombres}" Tamano="34" />
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                <Label Text="{Binding Nombres}" Style="{StaticResource EtiquetaCampo}" FontSize="15" LineBreakMode="TailTruncation" />
+                                <Label Text="{Binding Perfil}" Style="{StaticResource TextoAyuda}" IsVisible="{Binding TienePerfil}" LineBreakMode="TailTruncation" />
+                                <!-- Si se cambió el horario y ahora se cruza, se avisa para quitarlo. -->
+                                <Label Text="{Binding Ocupado, StringFormat='⚠ {0}. Quítalo o cambia el horario.'}" Style="{StaticResource TextoAyuda}"
+                                       FontFamily="OpenSansSemibold" TextColor="{StaticResource Error}" IsVisible="{Binding EstaOcupado}" />
+                            </VerticalStackLayout>
+                            <Label Grid.Column="2" Text="Quitar" Style="{StaticResource EnlaceTexto}" FontSize="13"
+                                   VerticalOptions="Center" Padding="8,10"
+                                   SemanticProperties.Description="{Binding Nombres, StringFormat='Quitar a {0}'}">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding AlternarCommand}" />
+                                </Label.GestureRecognizers>
+                            </Label>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </BindableLayout.ItemTemplate>
+        </VerticalStackLayout>
+
+        <!-- Campo tipo select con buscador -->
+        <Border x:Name="Marco" Style="{StaticResource MarcoCampo}">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Espacio12}">
+                <Path Data="{StaticResource IconoBuscar}" Fill="{StaticResource Gray500}" Aspect="Uniform"
+                      WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+                <Entry x:Name="Entrada" Grid.Column="1" Style="{StaticResource EntradaCampo}"
+                       Placeholder="Agregar auxiliar: busca por nombre o sede" PlaceholderColor="{StaticResource Gray500}"
+                       TextChanged="AlCambiarTexto" ReturnType="Search"
+                       SemanticProperties.Description="Buscar auxiliar para agregar" />
+                <Grid Grid.Column="2" WidthRequest="44" HeightRequest="44" Margin="0,0,-8,0"
+                      SemanticProperties.Description="Mostrar u ocultar la lista de auxiliares">
+                    <Grid.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="AlTocarFlecha" />
+                    </Grid.GestureRecognizers>
+                    <Path x:Name="Flecha" Data="{StaticResource IconoSiguiente}" Fill="{StaticResource Gray500}" Aspect="Uniform"
+                          WidthRequest="16" HeightRequest="16" HorizontalOptions="Center" VerticalOptions="Center" Rotation="90" />
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- Lista desplegada -->
+        <Border x:Name="Lista" IsVisible="False" BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}"
+                StrokeThickness="1.5" StrokeShape="RoundRectangle 14" Padding="6">
+            <VerticalStackLayout>
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Resultados, Source={x:Reference Root}}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:AuxiliarOpcion">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Espacio12}" Padding="8,8">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding AlternarCommand}" />
+                                </Grid.GestureRecognizers>
+                                <Grid.Triggers>
+                                    <DataTrigger TargetType="Grid" Binding="{Binding EstaOcupado}" Value="True">
+                                        <Setter Property="Opacity" Value="0.7" />
+                                    </DataTrigger>
+                                </Grid.Triggers>
+                                <controls:Avatar Nombre="{Binding Nombres}" Tamano="34" />
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                    <Label Text="{Binding Nombres}" Style="{StaticResource EtiquetaCampo}" FontSize="15" LineBreakMode="TailTruncation" />
+                                    <Label Text="{Binding Perfil}" Style="{StaticResource TextoAyuda}" IsVisible="{Binding PuedeAgregarse}" LineBreakMode="TailTruncation" />
+                                    <Label Text="{Binding Ocupado}" Style="{StaticResource TextoAyuda}" TextColor="{StaticResource Error}"
+                                           IsVisible="{Binding EstaOcupado}" />
+                                </VerticalStackLayout>
+                                <Label Grid.Column="2" Text="+ Agregar" Style="{StaticResource EnlaceTexto}" FontSize="13" VerticalOptions="Center"
+                                       IsVisible="{Binding PuedeAgregarse}" />
+                                <Border Grid.Column="2" BackgroundColor="{StaticResource ErrorSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 10"
+                                        Padding="8,3" VerticalOptions="Center" IsVisible="{Binding EstaOcupado}">
+                                    <Label Text="Ocupado" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource Error}" />
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+                <Label x:Name="Pie" Style="{StaticResource TextoAyuda}" Margin="8,6,8,4" IsVisible="False" />
+            </VerticalStackLayout>
+        </Border>
+    </VerticalStackLayout>
+</ContentView>

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AsiserApp.ViewModels"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             x:Class="AsiserApp.Views.ReglasRecargoPage"
+             x:DataType="vm:ReglasRecargoViewModel"
+             Style="{StaticResource PaginaBase}"
+             Title="Reglas de recargo">
+
+    <ContentPage.Resources>
+        <!-- Selector de hora con el mismo marco que los demás campos -->
+        <Style x:Key="SelectorHora" TargetType="TimePicker">
+            <Setter Property="Format" Value="h:mm tt" />
+            <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <controls:Encabezado Titulo="Reglas de recargo" Subtitulo="Valores y horarios para calcular recargos"
+                             MostrarAtras="True" ComandoAtras="{Binding VolverCommand}" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16,20" Spacing="{StaticResource Espacio12}">
+                <controls:AvisoError Mensaje="{Binding Error}" />
+
+                <Border BackgroundColor="{StaticResource PrimarySoft}" StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="12">
+                    <VerticalStackLayout Spacing="{StaticResource Espacio4}">
+                        <Label Style="{StaticResource TextoCuerpo}" FontSize="14" TextColor="{StaticResource PrimaryDeep}"
+                               Text="Cada servicio genera un solo recargo: festivo, luego dominical, y si no, el de mayor valor entre nocturno y horas extra." />
+                        <Label Text="{Binding UltimaActualizacion}" Style="{StaticResource TextoAyuda}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <VerticalStackLayout Spacing="{StaticResource Espacio12}" IsVisible="{Binding Cargado}">
+                    <Border Style="{StaticResource TarjetaSuave}">
+                        <VerticalStackLayout Spacing="{StaticResource Espacio12}">
+                            <controls:TituloSeccion Titulo="Valor fijo por servicio" />
+                            <Label Text="Se paga lo mismo a cada auxiliar, sin importar cuánto dure el servicio." Style="{StaticResource TextoAyuda}" />
+                            <controls:CampoTexto Etiqueta="Nocturno" Texto="{Binding ValorNocturno, Mode=TwoWay}" Teclado="Numeric"
+                                                 Icono="{StaticResource IconoRecargo}" LongitudMaxima="12" />
+                            <controls:CampoTexto Etiqueta="Dominical" Texto="{Binding ValorDominical, Mode=TwoWay}" Teclado="Numeric"
+                                                 Icono="{StaticResource IconoRecargo}" LongitudMaxima="12" />
+                            <controls:CampoTexto Etiqueta="Festivo" Texto="{Binding ValorFestivo, Mode=TwoWay}" Teclado="Numeric"
+                                                 Icono="{StaticResource IconoRecargo}" LongitudMaxima="12" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Style="{StaticResource TarjetaSuave}">
+                        <VerticalStackLayout Spacing="{StaticResource Espacio8}">
+                            <controls:TituloSeccion Titulo="Horario nocturno" />
+                            <Label Text="Si el servicio trabaja dentro de este horario, aplica nocturno." Style="{StaticResource TextoAyuda}" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource Espacio12}">
+                                <VerticalStackLayout Spacing="{StaticResource Espacio4}">
+                                    <Label Text="Desde" Style="{StaticResource EtiquetaCampo}" />
+                                    <Border Style="{StaticResource MarcoCampo}">
+                                        <TimePicker Time="{Binding InicioNocturno, Mode=TwoWay}" Style="{StaticResource SelectorHora}"
+                                                    SemanticProperties.Description="Inicio del horario nocturno" />
+                                    </Border>
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource Espacio4}">
+                                    <Label Text="Hasta" Style="{StaticResource EtiquetaCampo}" />
+                                    <Border Style="{StaticResource MarcoCampo}">
+                                        <TimePicker Time="{Binding FinNocturno, Mode=TwoWay}" Style="{StaticResource SelectorHora}"
+                                                    SemanticProperties.Description="Fin del horario nocturno" />
+                                    </Border>
+                                </VerticalStackLayout>
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Style="{StaticResource TarjetaSuave}">
+                        <VerticalStackLayout Spacing="{StaticResource Espacio8}">
+                            <controls:TituloSeccion Titulo="Horas extra (lunes a sábado)" />
+                            <Label Text="Se paga por hora, según el salario de cada auxiliar." Style="{StaticResource TextoAyuda}" />
+                            <Label Text="Mañana" Style="{StaticResource EtiquetaCampo}" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource Espacio12}">
+                                <Border Style="{StaticResource MarcoCampo}">
+                                    <TimePicker Time="{Binding InicioExtraManana, Mode=TwoWay}" Style="{StaticResource SelectorHora}"
+                                                SemanticProperties.Description="Inicio de horas extra en la mañana" />
+                                </Border>
+                                <Border Grid.Column="1" Style="{StaticResource MarcoCampo}">
+                                    <TimePicker Time="{Binding FinExtraManana, Mode=TwoWay}" Style="{StaticResource SelectorHora}"
+                                                SemanticProperties.Description="Fin de horas extra en la mañana" />
+                                </Border>
+                            </Grid>
+                            <Label Text="Tarde y noche" Style="{StaticResource EtiquetaCampo}" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource Espacio12}">
+                                <Border Style="{StaticResource MarcoCampo}">
+                                    <TimePicker Time="{Binding InicioExtraTarde, Mode=TwoWay}" Style="{StaticResource SelectorHora}"
+                                                SemanticProperties.Description="Inicio de horas extra en la tarde" />
+                                </Border>
+                                <Border Grid.Column="1" Style="{StaticResource MarcoCampo}">
+                                    <TimePicker Time="{Binding FinExtraTarde, Mode=TwoWay}" Style="{StaticResource SelectorHora}"
+                                                SemanticProperties.Description="Fin de horas extra en la tarde" />
+                                </Border>
+                            </Grid>
+                            <controls:CampoTexto Etiqueta="Porcentaje de la hora extra (%)" Texto="{Binding PorcentajeHoraExtra, Mode=TwoWay}" Teclado="Numeric"
+                                                 Icono="{StaticResource IconoRecargo}" LongitudMaxima="6" />
+                            <controls:CampoTexto Etiqueta="Horas ordinarias al mes" Texto="{Binding HorasMes, Mode=TwoWay}" Teclado="Numeric"
+                                                 Icono="{StaticResource IconoReloj}" LongitudMaxima="6" />
+                            <Label Text="Hora ordinaria = salario ÷ horas al mes. Hora extra = hora ordinaria + el porcentaje (con 25 %: hora × 1,25)."
+                                   Style="{StaticResource TextoAyuda}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Border Grid.Row="2" Style="{StaticResource BarraAcciones}" IsVisible="{Binding Cargado}">
+            <Button Text="Guardar reglas" Style="{StaticResource BotonPrimario}" Command="{Binding GuardarCommand}" />
+        </Border>
+        <controls:CapaCarga Grid.RowSpan="10" Grid.ColumnSpan="10" />
+    </Grid>
+</ContentPage>

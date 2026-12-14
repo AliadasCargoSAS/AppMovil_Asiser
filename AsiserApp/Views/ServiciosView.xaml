@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AsiserApp.ViewModels"
+             xmlns:models="clr-namespace:AsiserApp.Models"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             x:Class="AsiserApp.Views.ServiciosView"
+             x:DataType="vm:ServiciosViewModel">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
+        <controls:Encabezado Titulo="Servicios" Subtitulo="Cada servicio en su etapa">
+            <controls:Encabezado.Extra>
+                <VerticalStackLayout Spacing="{StaticResource Espacio12}">
+                <controls:PestanasDirectorio TextoUsuarios="Servicios" TextoClientes="Recargos"
+                                             ComandoClientes="{Binding VerRecargosCommand}" />
+                <Border BackgroundColor="{StaticResource Surface}" StrokeThickness="0"
+                        StrokeShape="RoundRectangle 14" Padding="14,0" HeightRequest="48">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Espacio8}">
+                        <Path Data="{StaticResource IconoBuscar}" Fill="{StaticResource Gray500}" Aspect="Uniform"
+                              WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+                        <Entry Grid.Column="1" Text="{Binding Buscar, Mode=TwoWay}" Style="{StaticResource EntradaCampo}"
+                               Placeholder="Buscar cliente, orden, ciudad, auxiliar…" PlaceholderColor="{StaticResource Gray500}"
+                               ReturnType="Search" ReturnCommand="{Binding BuscarServiciosCommand}"
+                               SemanticProperties.Description="Buscar por cliente, orden de servicio, ciudad, auxiliar o número" />
+                        <Label Grid.Column="2" Text="Limpiar" Style="{StaticResource EnlaceTexto}" FontSize="13"
+                               VerticalOptions="Center" Padding="8,12"
+                               IsVisible="{Binding Buscar, Converter={StaticResource TieneTexto}}">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding LimpiarBusquedaCommand}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </Grid>
+                </Border>
+                </VerticalStackLayout>
+            </controls:Encabezado.Extra>
+        </controls:Encabezado>
+
+        <!-- Filtro por etapa -->
+        <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" Padding="16,12,16,4">
+            <HorizontalStackLayout Spacing="{StaticResource Espacio8}" BindableLayout.ItemsSource="{Binding Filtros}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:FiltroEstado">
+                        <controls:ChipFiltro Texto="{Binding Nombre}" Seleccionado="{Binding Seleccionado}"
+                                             Comando="{Binding FiltrarCommand, Source={RelativeSource AncestorType={x:Type vm:ServiciosViewModel}}, x:DataType=vm:ServiciosViewModel}"
+                                             Parametro="{Binding .}" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <VerticalStackLayout Grid.Row="2" Padding="16,4" Spacing="{StaticResource Espacio8}">
+            <controls:AvisoError Mensaje="{Binding Error}" Comando="{Binding ReintentarCommand}" />
+            <ActivityIndicator IsRunning="{Binding CargandoSinRefrescar}" IsVisible="{Binding CargandoSinRefrescar}" Color="{StaticResource Primary}" />
+            <Label Text="{Binding TotalTexto}" Style="{StaticResource TextoAyuda}" />
+        </VerticalStackLayout>
+
+        <RefreshView Grid.Row="3" Margin="16,4,16,0" Command="{Binding RefrescarCommand}" IsRefreshing="{Binding Refrescando, Mode=TwoWay}"
+                     RefreshColor="{StaticResource Primary}">
+            <CollectionView ItemsSource="{Binding Items}">
+                <CollectionView.EmptyView>
+                    <controls:EstadoVacio Icono="{StaticResource IconoLista}" Titulo="Sin servicios"
+                                          Mensaje="No hay servicios con esa búsqueda en esta etapa." />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:ServicioItem">
+                        <controls:TarjetaServicio Comando="{Binding AbrirCommand, Source={RelativeSource AncestorType={x:Type vm:ServiciosViewModel}}, x:DataType=vm:ServiciosViewModel}"
+                                                  ComandoCancelar="{Binding CancelarCommand, Source={RelativeSource AncestorType={x:Type vm:ServiciosViewModel}}, x:DataType=vm:ServiciosViewModel}"
+                                                  ComandoEliminar="{Binding EliminarCommand, Source={RelativeSource AncestorType={x:Type vm:ServiciosViewModel}}, x:DataType=vm:ServiciosViewModel}" />
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="24" Color="Transparent" />
+                </CollectionView.Footer>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+</ContentView>

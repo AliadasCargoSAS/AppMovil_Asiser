@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Auxiliar elegible: toda la fila se toca y queda resaltada al seleccionarla. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             xmlns:models="clr-namespace:AsiserApp.Models"
+             x:Class="AsiserApp.Controls.FilaAuxiliar"
+             x:DataType="models:AuxiliarOpcion">
+    <Border Style="{StaticResource TarjetaFila}" Margin="0,0,0,8" Padding="12,8" StrokeThickness="1.5">
+        <Border.GestureRecognizers>
+            <TapGestureRecognizer Command="{Binding AlternarCommand}" />
+        </Border.GestureRecognizers>
+        <Border.Triggers>
+            <DataTrigger TargetType="Border" Binding="{Binding Seleccionado}" Value="True">
+                <Setter Property="BackgroundColor" Value="{StaticResource PrimarySoft}" />
+                <Setter Property="Stroke" Value="{StaticResource Primary}" />
+            </DataTrigger>
+        </Border.Triggers>
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Espacio12}">
+            <controls:Avatar Nombre="{Binding Nombres}" Tamano="40" />
+            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                <Label Text="{Binding Nombres}" Style="{StaticResource EtiquetaCampo}" FontSize="15" />
+                <Label Text="{Binding Perfil}" Style="{StaticResource TextoAyuda}" IsVisible="{Binding TienePerfil}" />
+            </VerticalStackLayout>
+            <CheckBox Grid.Column="2" IsChecked="{Binding Seleccionado, Mode=TwoWay}" Color="{StaticResource Primary}"
+                      VerticalOptions="Center" SemanticProperties.Description="{Binding Nombres}" />
+        </Grid>
+    </Border>
+</ContentView>

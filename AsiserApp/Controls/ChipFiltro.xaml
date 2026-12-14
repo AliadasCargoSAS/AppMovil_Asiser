@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Filtro en forma de píldora: se rellena con el color de marca al estar elegido. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             x:Class="AsiserApp.Controls.ChipFiltro"
+             x:Name="Root"
+             x:DataType="controls:ChipFiltro">
+    <Border x:Name="Marco" StrokeShape="RoundRectangle 20" StrokeThickness="1.5" Padding="16,0" HeightRequest="40"
+            SemanticProperties.Description="{Binding Texto, Source={x:Reference Root}}">
+        <Border.GestureRecognizers>
+            <TapGestureRecognizer Command="{Binding Comando, Source={x:Reference Root}}"
+                                  CommandParameter="{Binding Parametro, Source={x:Reference Root}}" />
+        </Border.GestureRecognizers>
+        <Label x:Name="Leyenda" Text="{Binding Texto, Source={x:Reference Root}}" FontFamily="OpenSansSemibold" FontSize="14"
+               HorizontalOptions="Center" VerticalOptions="Center" />
+    </Border>
+</ContentView>

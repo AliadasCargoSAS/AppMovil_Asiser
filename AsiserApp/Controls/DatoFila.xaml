@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Dato de solo lectura: ícono en un cuadro suave, título pequeño y valor. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             x:Class="AsiserApp.Controls.DatoFila"
+             x:Name="Root"
+             x:DataType="controls:DatoFila">
+    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Espacio12}">
+        <Border WidthRequest="38" HeightRequest="38" StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                BackgroundColor="{StaticResource PrimarySoft}" VerticalOptions="Start">
+            <Path Data="{Binding Icono, Source={x:Reference Root}}" Fill="{StaticResource PrimaryDark}" Aspect="Uniform"
+                  WidthRequest="18" HeightRequest="18" HorizontalOptions="Center" VerticalOptions="Center" />
+        </Border>
+        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+            <Label Text="{Binding Titulo, Source={x:Reference Root}}" Style="{StaticResource TextoAyuda}" />
+            <Label Text="{Binding Valor, Source={x:Reference Root}}" Style="{StaticResource EtiquetaCampo}" FontSize="15" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentView>

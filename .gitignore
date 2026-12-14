@@ -1,0 +1,36 @@
+# Compilación
+bin/
+obj/
+publish/
+*.user
+*.suo
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Instaladores generados (se comparten aparte, no en el repositorio)
+instaladores/
+*.apk
+*.aab
+*.ipa
+*.msix
+
+# Claves y secretos: nunca al repositorio
+*.keystore
+*.jks
+*.pfx
+*.p12
+.env
+.env.*
+appsettings.*.local.json
+secrets.json
+
+# Configuración local de Claude Code
+.claude/settings.local.json
+
+# Sistema
+Thumbs.db
+.DS_Store

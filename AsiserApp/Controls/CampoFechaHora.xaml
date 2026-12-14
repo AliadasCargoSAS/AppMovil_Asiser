@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Fecha y hora en dos campos que comparten etiqueta. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             x:Class="AsiserApp.Controls.CampoFechaHora"
+             x:Name="Root"
+             x:DataType="controls:CampoFechaHora">
+    <VerticalStackLayout Spacing="{StaticResource Espacio8}">
+        <Label Text="{Binding Etiqueta, Source={x:Reference Root}}" Style="{StaticResource EtiquetaCampo}" />
+        <VerticalStackLayout Spacing="{StaticResource Espacio8}">
+            <Border Style="{StaticResource MarcoCampo}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Espacio8}">
+                    <Path Data="{StaticResource IconoCalendario}" Fill="{StaticResource Primary}" Aspect="Uniform"
+                          WidthRequest="18" HeightRequest="18" VerticalOptions="Center" />
+                    <DatePicker Grid.Column="1" Date="{Binding Fecha, Source={x:Reference Root}, Mode=TwoWay}" Format="dd/MM/yyyy"
+                                TextColor="{StaticResource TextPrimary}" BackgroundColor="Transparent" VerticalOptions="Center"
+                                SemanticProperties.Description="Fecha" />
+                </Grid>
+            </Border>
+            <Border Style="{StaticResource MarcoCampo}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Espacio8}">
+                    <Path Data="{StaticResource IconoReloj}" Fill="{StaticResource Primary}" Aspect="Uniform"
+                          WidthRequest="18" HeightRequest="18" VerticalOptions="Center" />
+                    <TimePicker Grid.Column="1" Time="{Binding Hora, Source={x:Reference Root}, Mode=TwoWay}" Format="hh:mm tt"
+                                TextColor="{StaticResource TextPrimary}" BackgroundColor="Transparent" VerticalOptions="Center"
+                                SemanticProperties.Description="Hora" />
+                </Grid>
+            </Border>
+        </VerticalStackLayout>
+    </VerticalStackLayout>
+</ContentView>

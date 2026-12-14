@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Recargos completos: solo superadministrador. Cada recargo y taxi por persona, con descarga en Excel. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AsiserApp.ViewModels"
+             xmlns:models="clr-namespace:AsiserApp.Models"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             x:Class="AsiserApp.Views.RecargosCompletosPage"
+             x:DataType="vm:RecargosCompletosViewModel"
+             Style="{StaticResource PaginaBase}"
+             Title="Recargos completos">
+
+    <Grid RowDefinitions="Auto,*">
+        <controls:Encabezado Titulo="Recargos completos" Subtitulo="Cada recargo y taxi por persona"
+                             MostrarAtras="True" ComandoAtras="{Binding VolverCommand}" />
+
+        <RefreshView Grid.Row="1" Command="{Binding RefrescarCommand}" IsRefreshing="{Binding Refrescando, Mode=TwoWay}"
+                     RefreshColor="{StaticResource Primary}">
+            <CollectionView ItemsSource="{Binding Filas}" Margin="16,0">
+                <CollectionView.Header>
+                    <VerticalStackLayout Padding="0,16,0,8" Spacing="{StaticResource Espacio12}">
+                        <controls:AvisoError Mensaje="{Binding Error}" Comando="{Binding CargarCommand}" />
+                        <Border BackgroundColor="{StaticResource SuccessSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="12"
+                                IsVisible="{Binding Listo, Converter={StaticResource TieneTexto}}">
+                            <Label Text="{Binding Listo}" Style="{StaticResource TextoCuerpo}" FontSize="14" TextColor="{StaticResource SuccessText}" />
+                        </Border>
+
+                        <!-- Periodo -->
+                        <Border Style="{StaticResource TarjetaSuave}">
+                            <VerticalStackLayout Spacing="{StaticResource Espacio8}">
+                                <controls:TituloSeccion Titulo="Periodo" />
+                                <Label Text="{Binding PeriodoTexto}" Style="{StaticResource TextoCuerpo}" FontFamily="OpenSansSemibold" />
+                                <FlexLayout Wrap="Wrap" JustifyContent="Start">
+                                    <Button Text="Quincena actual" Style="{StaticResource BotonSecundario}" Margin="0,0,8,8"
+                                            Command="{Binding QuincenaActualCommand}" />
+                                    <Button Text="Quincena anterior" Style="{StaticResource BotonSecundario}" Margin="0,0,8,8"
+                                            Command="{Binding QuincenaAnteriorCommand}" />
+                                    <Button Text="Este mes" Style="{StaticResource BotonSecundario}" Margin="0,0,8,8"
+                                            Command="{Binding MesActualCommand}" />
+                                    <Button Text="Mes anterior" Style="{StaticResource BotonSecundario}" Margin="0,0,8,8"
+                                            Command="{Binding MesAnteriorCommand}" />
+                                </FlexLayout>
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource Espacio12}">
+                                    <VerticalStackLayout Spacing="{StaticResource Espacio4}">
+                                        <Label Text="Desde" Style="{StaticResource EtiquetaCampo}" />
+                                        <Border Style="{StaticResource MarcoCampo}">
+                                            <DatePicker Date="{Binding Desde, Mode=TwoWay}" Format="dd/MM/yyyy" TextColor="{StaticResource TextPrimary}"
+                                                        BackgroundColor="Transparent" VerticalOptions="Center" SemanticProperties.Description="Fecha inicial" />
+                                        </Border>
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource Espacio4}">
+                                        <Label Text="Hasta" Style="{StaticResource EtiquetaCampo}" />
+                                        <Border Style="{StaticResource MarcoCampo}">
+                                            <DatePicker Date="{Binding Hasta, Mode=TwoWay}" Format="dd/MM/yyyy" TextColor="{StaticResource TextPrimary}"
+                                                        BackgroundColor="Transparent" VerticalOptions="Center" SemanticProperties.Description="Fecha final" />
+                                        </Border>
+                                    </VerticalStackLayout>
+                                </Grid>
+                                <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource Espacio12}">
+                                    <Button Text="Consultar" Style="{StaticResource BotonSecundario}" Command="{Binding CargarCommand}" />
+                                    <Button Grid.Column="1" Text="Descargar Excel" Style="{StaticResource BotonPrimario}" Command="{Binding DescargarCommand}" />
+                                </Grid>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Total aprobado de lo que se ve -->
+                        <Border Style="{StaticResource TarjetaSuave}">
+                            <VerticalStackLayout Spacing="{StaticResource Espacio4}">
+                                <Label Text="{Binding TotalAyuda}" Style="{StaticResource TextoAyuda}" />
+                                <Label Text="{Binding TotalTexto}" FontFamily="OpenSansSemibold" FontSize="28" TextColor="{StaticResource PrimaryDark}" />
+                                <Border BackgroundColor="{StaticResource WarningSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="10,6"
+                                        IsVisible="{Binding PendientesTexto, Converter={StaticResource TieneTexto}}">
+                                    <Label Text="{Binding PendientesTexto}" FontSize="13" TextColor="{StaticResource Gray900}" />
+                                </Border>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Buscador -->
+                        <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1"
+                                StrokeShape="RoundRectangle 14" Padding="14,0" HeightRequest="48">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Espacio8}">
+                                <Path Data="{StaticResource IconoBuscar}" Fill="{StaticResource Gray500}" Aspect="Uniform"
+                                      WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+                                <Entry Grid.Column="1" Text="{Binding Buscar, Mode=TwoWay}" Style="{StaticResource EntradaCampo}"
+                                       Placeholder="Nombre, cédula, cliente, regional" PlaceholderColor="{StaticResource Gray500}"
+                                       SemanticProperties.Description="Buscar por nombre, cédula, cliente o regional" />
+                                <Label Grid.Column="2" Text="Limpiar" Style="{StaticResource EnlaceTexto}" FontSize="13"
+                                       VerticalOptions="Center" Padding="8,12"
+                                       IsVisible="{Binding Buscar, Converter={StaticResource TieneTexto}}">
+                                    <Label.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding LimpiarBusquedaCommand}" />
+                                    </Label.GestureRecognizers>
+                                </Label>
+                            </Grid>
+                        </Border>
+
+                        <!-- Filtro por concepto -->
+                        <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                            <HorizontalStackLayout Spacing="{StaticResource Espacio8}" BindableLayout.ItemsSource="{Binding Filtros}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="models:FiltroConcepto">
+                                        <controls:ChipFiltro Texto="{Binding Texto}" Seleccionado="{Binding Seleccionado}"
+                                                             Comando="{Binding FiltrarCommand, Source={RelativeSource AncestorType={x:Type vm:RecargosCompletosViewModel}}, x:DataType=vm:RecargosCompletosViewModel}"
+                                                             Parametro="{Binding .}" />
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </HorizontalStackLayout>
+                        </ScrollView>
+                    </VerticalStackLayout>
+                </CollectionView.Header>
+
+                <CollectionView.EmptyView>
+                    <controls:EstadoVacio Icono="{StaticResource IconoRecargo}" Titulo="Sin recargos"
+                                          Mensaje="No hay recargos ni taxis de servicios cerrados en este periodo con estos filtros." />
+                </CollectionView.EmptyView>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:RecargoCompletoItem">
+                        <Grid Padding="0,0,0,10">
+                            <Border Style="{StaticResource TarjetaFila}" Padding="12" Margin="0" StrokeThickness="0">
+                                <Border.Shadow>
+                                    <Shadow Brush="{StaticResource PrimaryDeep}" Offset="0,3" Radius="10" Opacity="0.07" />
+                                </Border.Shadow>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding AbrirServicioCommand, Source={RelativeSource AncestorType={x:Type vm:RecargosCompletosViewModel}}, x:DataType=vm:RecargosCompletosViewModel}"
+                                                          CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Espacio12}">
+                                    <VerticalStackLayout VerticalOptions="Center">
+                                        <Label Text="{Binding Nombres}" Style="{StaticResource EtiquetaCampo}" FontSize="16" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding Persona}" Style="{StaticResource TextoAyuda}" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding Horario}" Style="{StaticResource TextoAyuda}" />
+                                        <Label Text="{Binding Servicio}" Style="{StaticResource TextoAyuda}" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding Detalle}" Style="{StaticResource TextoAyuda}" TextColor="{StaticResource PrimaryDark}" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="{StaticResource Espacio4}">
+                                        <Label Text="{Binding Valor}" FontFamily="OpenSansSemibold" FontSize="16"
+                                               TextColor="{StaticResource PrimaryDark}" HorizontalOptions="End" />
+                                        <Border BackgroundColor="{StaticResource WarningSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                                                Padding="10,3" HorizontalOptions="End" IsVisible="{Binding PorAprobar}">
+                                            <Label Text="Por aprobar" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource Warning}" />
+                                        </Border>
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="24" Color="Transparent" />
+                </CollectionView.Footer>
+            </CollectionView>
+        </RefreshView>
+
+        <controls:CapaCarga Grid.RowSpan="10" Grid.ColumnSpan="10" />
+    </Grid>
+</ContentPage>

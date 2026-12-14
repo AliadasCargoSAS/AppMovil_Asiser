@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Servicio en una lista: franja del color de su etapa, cliente, horario, lugar, auxiliares
+     y, si quien lo ve tiene permiso, acciones rápidas para cancelar o eliminar. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             xmlns:converters="clr-namespace:AsiserApp.Converters"
+             xmlns:models="clr-namespace:AsiserApp.Models"
+             x:Class="AsiserApp.Controls.TarjetaServicio"
+             x:Name="Root"
+             x:DataType="models:ServicioItem">
+    <ContentView.Resources>
+        <converters:EstadoAColorConverter x:Key="EstadoAColor" />
+    </ContentView.Resources>
+
+    <!-- El margen va en un contenedor: la raíz de la plantilla no lo respeta en Windows. -->
+    <Grid Padding="0,0,0,12">
+        <Border Style="{StaticResource TarjetaFila}" Padding="0" Margin="0" StrokeThickness="0">
+            <Border.Shadow>
+                <Shadow Brush="{StaticResource PrimaryDeep}" Offset="0,3" Radius="10" Opacity="0.07" />
+            </Border.Shadow>
+            <Grid ColumnDefinitions="6,*">
+                <BoxView Color="{Binding Estado, Converter={StaticResource EstadoAColor}}" />
+                <VerticalStackLayout Grid.Column="1">
+                    <Grid Padding="14,12" RowDefinitions="Auto,Auto,Auto,Auto"
+                          ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Espacio8}" RowSpacing="{StaticResource Espacio4}">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding Comando, Source={x:Reference Root}, x:DataType=controls:TarjetaServicio}"
+                                                  CommandParameter="{Binding .}" />
+                        </Grid.GestureRecognizers>
+                        <Grid Grid.ColumnSpan="2" ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Espacio8}" Margin="0,0,0,4">
+                            <Label Text="{Binding Cliente}" Style="{StaticResource EtiquetaCampo}" FontSize="16"
+                                   LineBreakMode="TailTruncation" VerticalOptions="Center" />
+                            <controls:EtiquetaEstado Grid.Column="1" Estado="{Binding Estado}" />
+                        </Grid>
+                        <Path Grid.Row="1" Data="{StaticResource IconoReloj}" Fill="{StaticResource Gray500}" Aspect="Uniform"
+                              WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding Horario}" Style="{StaticResource TextoAyuda}" VerticalOptions="Center" />
+                        <Path Grid.Row="2" Data="{StaticResource IconoUbicacion}" Fill="{StaticResource Gray500}" Aspect="Uniform"
+                              WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
+                        <Label Grid.Row="2" Grid.Column="1" Text="{Binding Detalle}" Style="{StaticResource TextoAyuda}" VerticalOptions="Center" />
+                        <Path Grid.Row="3" Data="{StaticResource IconoGrupo}" Fill="{StaticResource Gray500}" Aspect="Uniform"
+                              WidthRequest="14" HeightRequest="14" VerticalOptions="Center" />
+                        <Label Grid.Row="3" Grid.Column="1" Text="{Binding Auxiliares}" Style="{StaticResource TextoAyuda}" VerticalOptions="Center" />
+                    </Grid>
+
+                    <!-- Acciones rápidas -->
+                    <BoxView HeightRequest="1" Color="{StaticResource Border}" IsVisible="{Binding TieneAcciones}" />
+                    <Grid ColumnDefinitions="*,*" IsVisible="{Binding TieneAcciones}">
+                        <Label Text="Cancelar" Style="{StaticResource EnlaceTexto}" FontSize="14"
+                               TextColor="{StaticResource WarningText}" HorizontalOptions="Fill" HorizontalTextAlignment="Center"
+                               Padding="0,12" IsVisible="{Binding PuedeCancelar}"
+                               SemanticProperties.Description="{Binding Cliente, StringFormat='Cancelar el servicio de {0}'}">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ComandoCancelar, Source={x:Reference Root}, x:DataType=controls:TarjetaServicio}"
+                                                      CommandParameter="{Binding .}" />
+                            </Label.GestureRecognizers>
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding PuedeEliminar}" Value="False">
+                                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                        <Label Grid.Column="1" Text="Eliminar" Style="{StaticResource EnlaceTexto}" FontSize="14"
+                               TextColor="{StaticResource Error}" HorizontalOptions="Fill" HorizontalTextAlignment="Center"
+                               Padding="0,12" IsVisible="{Binding PuedeEliminar}"
+                               SemanticProperties.Description="{Binding Cliente, StringFormat='Eliminar el servicio de {0}'}">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding ComandoEliminar, Source={x:Reference Root}, x:DataType=controls:TarjetaServicio}"
+                                                      CommandParameter="{Binding .}" />
+                            </Label.GestureRecognizers>
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding PuedeCancelar}" Value="False">
+                                    <Setter Property="Grid.Column" Value="0" />
+                                    <Setter Property="Grid.ColumnSpan" Value="2" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                    </Grid>
+                </VerticalStackLayout>
+            </Grid>
+        </Border>
+    </Grid>
+</ContentView>

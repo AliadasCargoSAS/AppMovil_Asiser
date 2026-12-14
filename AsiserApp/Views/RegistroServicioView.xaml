@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AsiserApp.ViewModels"
+             xmlns:models="clr-namespace:AsiserApp.Models"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             x:Class="AsiserApp.Views.RegistroServicioView"
+             x:DataType="vm:RegistroServicioViewModel">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <controls:Encabezado Titulo="Reporte de servicio" Subtitulo="Planea el servicio y asigna auxiliares">
+            <controls:Encabezado.Triggers>
+                <DataTrigger TargetType="controls:Encabezado" Binding="{Binding EsAuxiliar}" Value="True">
+                    <Setter Property="Subtitulo" Value="Registra tu servicio si coordinación no lo ha hecho" />
+                </DataTrigger>
+            </controls:Encabezado.Triggers>
+            <controls:Encabezado.Extra>
+                <controls:IndicadorPasos Pasos="Datos,Horario,Auxiliares,Confirmar" Actual="{Binding Paso}" />
+            </controls:Encabezado.Extra>
+        </controls:Encabezado>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16,20" Spacing="{StaticResource Espacio16}">
+                <VerticalStackLayout Spacing="{StaticResource Espacio4}">
+                    <Label Text="{Binding PasoTitulo}" Style="{StaticResource TextoSeccion}" />
+                    <Label Text="{Binding PasoNombre}" Style="{StaticResource TextoTitulo}" />
+                    <Label Text="{Binding PasoDescripcion}" Style="{StaticResource TextoAyuda}" FontSize="14" />
+                </VerticalStackLayout>
+
+                <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" Color="{StaticResource Primary}" />
+
+                <controls:PanelPasos Paso="{Binding Paso}">
+                    <Grid>
+                        <!-- Paso 1: datos -->
+                        <VerticalStackLayout IsVisible="{Binding EsPaso0}" Spacing="{StaticResource Espacio12}">
+                            <!-- Cuándo se está diligenciando. La ubicación se captura solo al cerrar el servicio. -->
+                            <Border StrokeThickness="0" StrokeShape="RoundRectangle 16" Padding="12"
+                                    BackgroundColor="{StaticResource NeutralSoft}">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Espacio12}">
+                                    <Grid WidthRequest="40" HeightRequest="40" VerticalOptions="Center">
+                                        <Ellipse Fill="{StaticResource Surface}" />
+                                        <Path Data="{StaticResource IconoCalendario}" Fill="{StaticResource Primary}" Aspect="Uniform"
+                                              WidthRequest="20" HeightRequest="20" HorizontalOptions="Center" VerticalOptions="Center" />
+                                    </Grid>
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                        <Label Text="Fecha de registro" Style="{StaticResource EtiquetaCampo}" />
+                                        <Label Text="{Binding Diligencia}" Style="{StaticResource TextoAyuda}" TextColor="{StaticResource NeutralText}" />
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+
+                            <Border Style="{StaticResource TarjetaSuave}">
+                                <VerticalStackLayout Spacing="{StaticResource Espacio8}">
+                                    <controls:CampoSeleccion Etiqueta="Cliente" Items="{Binding Clientes}"
+                                                             Icono="{StaticResource IconoEmpresa}"
+                                                             Seleccionado="{Binding Cliente, Mode=TwoWay}" Error="{Binding ErrorCliente}" />
+                                    <controls:CampoSeleccion Etiqueta="Ciudad donde se realiza" Items="{Binding Ciudades}"
+                                                             Icono="{StaticResource IconoUbicacion}"
+                                                             Seleccionado="{Binding Ciudad, Mode=TwoWay}" Error="{Binding ErrorCiudad}" />
+                                    <controls:CampoSeleccion Etiqueta="Tipo de documento" Items="{Binding TiposDocumento}"
+                                                             Icono="{StaticResource IconoDocumento}"
+                                                             Seleccionado="{Binding TipoDocumento, Mode=TwoWay}" Error="{Binding ErrorTipoDocumento}" />
+                                    <controls:CampoTexto Etiqueta="Orden de servicio" Texto="{Binding OrdenServicio, Mode=TwoWay}"
+                                                         Icono="{StaticResource IconoLista}"
+                                                         Error="{Binding ErrorOrdenServicio}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <!-- Paso 2: programación -->
+                        <VerticalStackLayout IsVisible="{Binding EsPaso1}" Spacing="{StaticResource Espacio12}">
+                            <Border Style="{StaticResource TarjetaSuave}">
+                                <VerticalStackLayout Spacing="{StaticResource Espacio16}">
+                                    <controls:CampoFechaHora Etiqueta="Fecha y hora de inicio"
+                                                             Fecha="{Binding FechaInicio, Mode=TwoWay}"
+                                                             Hora="{Binding HoraInicio, Mode=TwoWay}" />
+                                    <controls:CampoFechaHora Etiqueta="Fecha y hora de fin"
+                                                             Fecha="{Binding FechaFin, Mode=TwoWay}"
+                                                             Hora="{Binding HoraFin, Mode=TwoWay}" />
+                                    <Label Text="{Binding ErrorHorario}" Style="{StaticResource ErrorCampo}"
+                                       IsVisible="{Binding ErrorHorario, Converter={StaticResource TieneTexto}}" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <Border Style="{StaticResource TarjetaSuave}" IsVisible="{Binding Gestiona}">
+                                <VerticalStackLayout Spacing="{StaticResource Espacio8}">
+                                    <controls:CampoTexto Etiqueta="Auxiliares requeridos" Texto="{Binding Requeridos, Mode=TwoWay}"
+                                                         Icono="{StaticResource IconoGrupo}" Teclado="Numeric" LongitudMaxima="2"
+                                                         Error="{Binding ErrorRequeridos}" />
+                                    <Label Text="La app te avisará si asignas menos o más de los requeridos." Style="{StaticResource TextoAyuda}" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <Border BackgroundColor="{StaticResource PrimarySoft}" StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 14" Padding="12">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Espacio8}">
+                                    <Path Data="{StaticResource IconoReloj}" Fill="{StaticResource PrimaryDark}" Aspect="Uniform"
+                                          WidthRequest="18" HeightRequest="18" VerticalOptions="Center" />
+                                    <Label Grid.Column="1" Text="{Binding DuracionTexto}" Style="{StaticResource EtiquetaCampo}"
+                                           TextColor="{StaticResource PrimaryDeep}" VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <!-- Paso 3: auxiliares -->
+                        <VerticalStackLayout IsVisible="{Binding EsPaso2}" Spacing="{StaticResource Espacio12}">
+                            <Border BackgroundColor="{StaticResource PrimarySoft}" StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="12"
+                                    IsVisible="{Binding EsAuxiliar}">
+                                <Label Text="Quedarás asignado a este servicio. Planeación recibirá un aviso para revisarlo."
+                                       Style="{StaticResource TextoCuerpo}" FontSize="14" TextColor="{StaticResource PrimaryDeep}" />
+                            </Border>
+                            <controls:TituloSeccion Titulo="{Binding ElegidosTexto}" IsVisible="{Binding Gestiona}" />
+                            <Border BackgroundColor="{StaticResource WarningSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="12"
+                                    IsVisible="{Binding HayDiferencia}">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Espacio8}">
+                                    <Path Data="{StaticResource IconoAlerta}" Fill="{StaticResource WarningText}" Aspect="Uniform"
+                                          WidthRequest="18" HeightRequest="18" VerticalOptions="Center" />
+                                    <Label Grid.Column="1" Text="{Binding DiferenciaTexto}" Style="{StaticResource EtiquetaCampo}"
+                                           TextColor="{StaticResource WarningText}" VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                            <controls:SelectorAuxiliares Opciones="{Binding Auxiliares}" IsVisible="{Binding Gestiona}" />
+                        </VerticalStackLayout>
+
+                        <!-- Paso 4: confirmar -->
+                        <VerticalStackLayout IsVisible="{Binding EsPaso3}" Spacing="{StaticResource Espacio12}">
+                            <Border Style="{StaticResource TarjetaSuave}">
+                                <VerticalStackLayout Spacing="{StaticResource Espacio12}">
+                                    <controls:TituloSeccion Titulo="Servicio" Accion="Editar" Comando="{Binding IrAPasoCommand}">
+                                        <controls:TituloSeccion.Parametro>
+                                            <x:Int32>0</x:Int32>
+                                        </controls:TituloSeccion.Parametro>
+                                    </controls:TituloSeccion>
+                                    <controls:DatoFila Icono="{StaticResource IconoEmpresa}" Titulo="Cliente" Valor="{Binding Cliente.Nombre}" />
+                                    <controls:DatoFila Icono="{StaticResource IconoUbicacion}" Titulo="Ciudad" Valor="{Binding Ciudad.Nombre}" />
+                                    <controls:DatoFila Icono="{StaticResource IconoDocumento}" Titulo="{Binding TipoDocumento.Nombre}" Valor="{Binding OrdenServicio, StringFormat='Orden {0}'}" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <Border Style="{StaticResource TarjetaSuave}">
+                                <VerticalStackLayout Spacing="{StaticResource Espacio12}">
+                                    <controls:TituloSeccion Titulo="Programación" Accion="Editar" Comando="{Binding IrAPasoCommand}">
+                                        <controls:TituloSeccion.Parametro>
+                                            <x:Int32>1</x:Int32>
+                                        </controls:TituloSeccion.Parametro>
+                                    </controls:TituloSeccion>
+                                    <controls:DatoFila Icono="{StaticResource IconoInicio}" Titulo="Inicio" Valor="{Binding ResumenInicio}" />
+                                    <controls:DatoFila Icono="{StaticResource IconoBandera}" Titulo="Fin" Valor="{Binding ResumenFin}" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <Border Style="{StaticResource TarjetaSuave}">
+                                <VerticalStackLayout Spacing="{StaticResource Espacio12}">
+                                    <controls:TituloSeccion Titulo="Asignación" Accion="Editar" Comando="{Binding IrAPasoCommand}">
+                                        <controls:TituloSeccion.Parametro>
+                                            <x:Int32>2</x:Int32>
+                                        </controls:TituloSeccion.Parametro>
+                                    </controls:TituloSeccion>
+                                    <controls:DatoFila Icono="{StaticResource IconoGrupo}" Titulo="Auxiliares" Valor="{Binding ResumenAuxiliares}" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <!-- Solo advierte: se puede confirmar con menos auxiliares de los requeridos. -->
+                            <Border BackgroundColor="{StaticResource WarningSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="12"
+                                    IsVisible="{Binding HayDiferencia}">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Espacio8}">
+                                    <Path Data="{StaticResource IconoAlerta}" Fill="{StaticResource WarningText}" Aspect="Uniform"
+                                          WidthRequest="18" HeightRequest="18" VerticalOptions="Center" />
+                                    <Label Grid.Column="1" Text="{Binding DiferenciaTexto, StringFormat='{0} Puedes confirmar así y completar la asignación después.'}"
+                                           Style="{StaticResource EtiquetaCampo}" FontSize="14" TextColor="{StaticResource WarningText}" VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+                            <Button Text="Guardar en borrador" Style="{StaticResource BotonSecundario}"
+                                    Command="{Binding GuardarBorradorCommand}" IsVisible="{Binding PuedeGuardarBorrador}" />
+                            <Label Text="En borrador el auxiliar no ve el servicio ni recibe aviso hasta que confirmes la programación."
+                                   Style="{StaticResource TextoAyuda}" HorizontalTextAlignment="Center" IsVisible="{Binding PuedeGuardarBorrador}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </controls:PanelPasos>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Pie fijo: el error va aquí, junto a los botones, para que se vea sin importar dónde esté el scroll. -->
+        <VerticalStackLayout Grid.Row="2" Padding="16,4,16,12" Spacing="{StaticResource Espacio8}">
+            <controls:AvisoError Mensaje="{Binding Error}" Comando="{Binding ReintentarCommand}" />
+            <Grid ColumnDefinitions="*,2*" ColumnSpacing="{StaticResource Espacio12}">
+                <Button Text="Atrás" Style="{StaticResource BotonSecundario}"
+                        Command="{Binding VolverCommand}" IsVisible="{Binding PuedeVolver}" />
+                <Button Grid.ColumnSpan="2" Text="{Binding TextoSiguiente}" Style="{StaticResource BotonPrimario}"
+                        Command="{Binding SiguienteCommand}">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding PuedeVolver}" Value="True">
+                            <Setter Property="Grid.Column" Value="1" />
+                            <Setter Property="Grid.ColumnSpan" Value="1" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+            </Grid>
+        </VerticalStackLayout>
+    </Grid>
+</ContentView>

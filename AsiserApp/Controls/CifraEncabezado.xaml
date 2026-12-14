@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Cifra resumida sobre el encabezado. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             x:Class="AsiserApp.Controls.CifraEncabezado"
+             x:Name="Root"
+             x:DataType="controls:CifraEncabezado">
+    <Border BackgroundColor="{StaticResource BlancoVelo}" StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="12,8">
+        <VerticalStackLayout>
+            <Label Text="{Binding Valor, Source={x:Reference Root}}" FontFamily="OpenSansSemibold" FontSize="22"
+                   TextColor="{StaticResource White}" />
+            <Label Text="{Binding Titulo, Source={x:Reference Root}}" Style="{StaticResource TextoAyuda}" FontSize="12"
+                   TextColor="{StaticResource BlancoTexto}" />
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

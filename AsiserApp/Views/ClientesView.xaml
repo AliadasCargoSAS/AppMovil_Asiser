@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Módulo de clientes, al lado de Usuarios: buscar, crear, editar y activar o desactivar. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AsiserApp.ViewModels"
+             xmlns:models="clr-namespace:AsiserApp.Models"
+             xmlns:servicios="clr-namespace:AsiserApp.Shared.Servicios;assembly=AsiserApp.Shared"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             x:Class="AsiserApp.Views.ClientesView"
+             x:DataType="vm:ClientesViewModel">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
+        <controls:Encabezado Titulo="Clientes" Subtitulo="Empresas para las que se hacen los servicios">
+            <controls:Encabezado.Extra>
+                <VerticalStackLayout Spacing="{StaticResource Espacio12}">
+                    <controls:PestanasDirectorio EnClientes="True" ComandoUsuarios="{Binding VerUsuariosCommand}" />
+                    <Border BackgroundColor="{StaticResource Surface}" StrokeThickness="0"
+                            StrokeShape="RoundRectangle 14" Padding="14,0" HeightRequest="48">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Espacio8}">
+                            <Path Data="{StaticResource IconoBuscar}" Fill="{StaticResource Gray500}" Aspect="Uniform"
+                                  WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+                            <Entry Grid.Column="1" Text="{Binding Buscar, Mode=TwoWay}" Style="{StaticResource EntradaCampo}"
+                                   Placeholder="Buscar por nombre o NIT" PlaceholderColor="{StaticResource Gray500}"
+                                   ReturnType="Search" ReturnCommand="{Binding BuscarClientesCommand}"
+                                   SemanticProperties.Description="Buscar cliente por nombre o NIT" />
+                            <Label Grid.Column="2" Text="Limpiar" Style="{StaticResource EnlaceTexto}" FontSize="13"
+                                   VerticalOptions="Center" Padding="8,12"
+                                   IsVisible="{Binding Buscar, Converter={StaticResource TieneTexto}}">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding LimpiarBusquedaCommand}" />
+                                </Label.GestureRecognizers>
+                            </Label>
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+            </controls:Encabezado.Extra>
+        </controls:Encabezado>
+
+        <!-- Filtro por estado -->
+        <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" Padding="16,12,16,4">
+            <HorizontalStackLayout Spacing="{StaticResource Espacio8}" BindableLayout.ItemsSource="{Binding Filtros}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:FiltroUsuario">
+                        <controls:ChipFiltro Texto="{Binding Texto}" Seleccionado="{Binding Seleccionado}"
+                                             Comando="{Binding FiltrarCommand, Source={RelativeSource AncestorType={x:Type vm:ClientesViewModel}}, x:DataType=vm:ClientesViewModel}"
+                                             Parametro="{Binding .}" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <VerticalStackLayout Grid.Row="2" Padding="16,4" Spacing="{StaticResource Espacio8}">
+            <controls:AvisoError Mensaje="{Binding Error}" Comando="{Binding ReintentarCommand}" />
+            <Label Text="{Binding TotalTexto}" Style="{StaticResource TextoAyuda}" />
+
+            <!-- Formulario de nuevo cliente o edición -->
+            <Border Style="{StaticResource TarjetaSuave}" IsVisible="{Binding MostrarFormulario}">
+                <VerticalStackLayout Spacing="{StaticResource Espacio8}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="{Binding TituloFormulario}" Style="{StaticResource TextoSubtitulo}" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="Cerrar" Style="{StaticResource EnlaceTexto}" FontSize="13" Padding="8,10" VerticalOptions="Center">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding CerrarFormularioCommand}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </Grid>
+                    <controls:CampoTexto Etiqueta="NIT" Texto="{Binding Nit, Mode=TwoWay}" Error="{Binding ErrorNit}"
+                                         Icono="{StaticResource IconoDocumento}" Teclado="Numeric" LongitudMaxima="20" />
+                    <controls:CampoTexto Etiqueta="Nombre o razón social" Texto="{Binding Nombre, Mode=TwoWay}" Error="{Binding ErrorNombre}"
+                                         Icono="{StaticResource IconoEmpresa}" LongitudMaxima="120"
+                                         TipoRetorno="Done" ComandoRetorno="{Binding GuardarCommand}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Espacio12}" IsVisible="{Binding EsEdicion}" Padding="0,4">
+                        <VerticalStackLayout VerticalOptions="Center">
+                            <Label Text="Cliente activo" Style="{StaticResource EtiquetaCampo}" />
+                            <Label Text="{Binding AyudaServicios, StringFormat='{0} Si lo desactivas, no saldrá al registrar servicios.'}"
+                                   Style="{StaticResource TextoAyuda}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding Activo, Mode=TwoWay}" OnColor="{StaticResource Primary}" VerticalOptions="Center"
+                                SemanticProperties.Description="Cliente activo" />
+                    </Grid>
+                    <Label Text="{Binding ErrorFormulario}" Style="{StaticResource ErrorCampo}"
+                           IsVisible="{Binding ErrorFormulario, Converter={StaticResource TieneTexto}}" />
+                    <Button Text="Guardar cliente" Style="{StaticResource BotonPrimario}" Command="{Binding GuardarCommand}" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+
+        <RefreshView Grid.Row="3" Margin="16,4,16,0" Command="{Binding RefrescarCommand}" IsRefreshing="{Binding Refrescando, Mode=TwoWay}"
+                     RefreshColor="{StaticResource Primary}">
+            <CollectionView ItemsSource="{Binding Items}">
+                <CollectionView.EmptyView>
+                    <controls:EstadoVacio Icono="{StaticResource IconoEmpresa}" Titulo="Sin clientes"
+                                          Mensaje="No hay clientes con esa búsqueda. Crea uno con el botón Nuevo cliente." />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="servicios:ClienteDetalle">
+                        <Grid Padding="0,0,0,10">
+                            <Border Style="{StaticResource TarjetaFila}" Padding="12" Margin="0" StrokeThickness="0">
+                                <Border.Shadow>
+                                    <Shadow Brush="{StaticResource PrimaryDeep}" Offset="0,3" Radius="10" Opacity="0.07" />
+                                </Border.Shadow>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding EditarCommand, Source={RelativeSource AncestorType={x:Type vm:ClientesViewModel}}, x:DataType=vm:ClientesViewModel}"
+                                                          CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Espacio12}">
+                                    <Grid WidthRequest="44" HeightRequest="44" VerticalOptions="Center">
+                                        <Ellipse Fill="{StaticResource PrimarySoft}" />
+                                        <Path Data="{StaticResource IconoEmpresa}" Fill="{StaticResource PrimaryDark}" Aspect="Uniform"
+                                              WidthRequest="20" HeightRequest="20" HorizontalOptions="Center" VerticalOptions="Center" />
+                                    </Grid>
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                        <Label Text="{Binding Nombre}" Style="{StaticResource EtiquetaCampo}" FontSize="16" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding Nit, StringFormat='NIT {0}', TargetNullValue='Sin NIT'}" Style="{StaticResource TextoAyuda}" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="{StaticResource Espacio4}">
+                                        <Border BackgroundColor="{StaticResource PrimarySoft}" StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                                                Padding="10,3" HorizontalOptions="End">
+                                            <Label Text="{Binding Servicios, StringFormat='{0} serv.'}" FontFamily="OpenSansSemibold" FontSize="12"
+                                                   TextColor="{StaticResource PrimaryDark}" />
+                                        </Border>
+                                        <Border BackgroundColor="{StaticResource ErrorSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                                                Padding="10,3" HorizontalOptions="End" IsVisible="{Binding Activo, Converter={StaticResource Negar}}">
+                                            <Label Text="Inactivo" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource Error}" />
+                                        </Border>
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="72" Color="Transparent" />
+                </CollectionView.Footer>
+            </CollectionView>
+        </RefreshView>
+
+        <ActivityIndicator Grid.Row="3" IsRunning="{Binding CargandoSinRefrescar}" IsVisible="{Binding CargandoSinRefrescar}" Color="{StaticResource Primary}"
+                           WidthRequest="28" HeightRequest="28" VerticalOptions="Start" Margin="0,16,0,0" InputTransparent="True" />
+
+        <Button Grid.Row="3" Text="+  Nuevo cliente" Style="{StaticResource BotonPrimario}"
+                Padding="24,0" Margin="16,12" HorizontalOptions="End" VerticalOptions="End"
+                Command="{Binding NuevoCommand}" IsVisible="{Binding MostrarBotonNuevo}" />
+    </Grid>
+</ContentView>

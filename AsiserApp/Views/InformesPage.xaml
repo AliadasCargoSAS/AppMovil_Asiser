@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AsiserApp.ViewModels"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             x:Class="AsiserApp.Views.InformesPage"
+             x:DataType="vm:InformesViewModel"
+             Style="{StaticResource PaginaBase}"
+             Title="Informes">
+
+    <Grid RowDefinitions="Auto,*">
+        <controls:Encabezado Titulo="Informes" Subtitulo="Descarga en Excel"
+                             MostrarAtras="True" ComandoAtras="{Binding VolverCommand}" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16,20" Spacing="{StaticResource Espacio12}">
+                <controls:AvisoError Mensaje="{Binding Error}" />
+                <Border BackgroundColor="{StaticResource SuccessSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="12"
+                        IsVisible="{Binding Listo, Converter={StaticResource TieneTexto}}">
+                    <Label Text="{Binding Listo}" Style="{StaticResource TextoCuerpo}" FontSize="14" TextColor="{StaticResource SuccessText}" />
+                </Border>
+
+                <Border Style="{StaticResource TarjetaSuave}">
+                    <VerticalStackLayout Spacing="{StaticResource Espacio8}">
+                        <controls:TituloSeccion Titulo="Periodo" />
+                        <Label Text="{Binding PeriodoTexto}" Style="{StaticResource TextoCuerpo}" FontFamily="OpenSansSemibold" />
+                        <FlexLayout Wrap="Wrap" JustifyContent="Start">
+                            <Button Text="Quincena actual" Style="{StaticResource BotonSecundario}" Margin="0,0,8,8"
+                                    Command="{Binding QuincenaActualCommand}" />
+                            <Button Text="Quincena anterior" Style="{StaticResource BotonSecundario}" Margin="0,0,8,8"
+                                    Command="{Binding QuincenaAnteriorCommand}" />
+                            <Button Text="Este mes" Style="{StaticResource BotonSecundario}" Margin="0,0,8,8"
+                                    Command="{Binding MesActualCommand}" />
+                        </FlexLayout>
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource Espacio12}">
+                            <VerticalStackLayout Spacing="{StaticResource Espacio4}">
+                                <Label Text="Desde" Style="{StaticResource EtiquetaCampo}" />
+                                <Border Style="{StaticResource MarcoCampo}">
+                                    <DatePicker Date="{Binding Desde, Mode=TwoWay}" Format="dd/MM/yyyy" TextColor="{StaticResource TextPrimary}"
+                                                BackgroundColor="Transparent" VerticalOptions="Center" SemanticProperties.Description="Fecha inicial" />
+                                </Border>
+                            </VerticalStackLayout>
+                            <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource Espacio4}">
+                                <Label Text="Hasta" Style="{StaticResource EtiquetaCampo}" />
+                                <Border Style="{StaticResource MarcoCampo}">
+                                    <DatePicker Date="{Binding Hasta, Mode=TwoWay}" Format="dd/MM/yyyy" TextColor="{StaticResource TextPrimary}"
+                                                BackgroundColor="Transparent" VerticalOptions="Center" SemanticProperties.Description="Fecha final" />
+                                </Border>
+                            </VerticalStackLayout>
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource TarjetaSuave}">
+                    <VerticalStackLayout Spacing="{StaticResource Espacio8}">
+                        <controls:TituloSeccion Titulo="Recargos para nómina" />
+                        <Label Style="{StaticResource TextoAyuda}"
+                               Text="Total por persona de lo aprobado, lo que está por aprobar, el detalle de cada recargo y los taxis. Toma los servicios que iniciaron en el periodo." />
+                        <Button Text="Descargar recargos" Style="{StaticResource BotonPrimario}" Command="{Binding RecargosCommand}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource TarjetaSuave}">
+                    <VerticalStackLayout Spacing="{StaticResource Espacio8}">
+                        <controls:TituloSeccion Titulo="Servicios" />
+                        <Label Style="{StaticResource TextoAyuda}"
+                               Text="Todos los servicios programados en el periodo, en cualquier estado: cliente, horarios, auxiliares, recargo, taxis y cierre." />
+                        <Button Text="Descargar servicios" Style="{StaticResource BotonSecundario}" Command="{Binding ServiciosCommand}" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <controls:CapaCarga Grid.RowSpan="10" Grid.ColumnSpan="10" />
+    </Grid>
+</ContentPage>

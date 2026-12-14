@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Vista del servicio en sus etapas: línea de progreso, datos, historial y la acción que corresponde. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AsiserApp.ViewModels"
+             xmlns:models="clr-namespace:AsiserApp.Models"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             xmlns:converters="clr-namespace:AsiserApp.Converters"
+             x:Class="AsiserApp.Views.ServicioDetallePage"
+             x:DataType="vm:ServicioDetalleViewModel"
+             Style="{StaticResource PaginaBase}"
+             Title="Servicio">
+
+    <ContentPage.Resources>
+        <converters:BytesAImagenConverter x:Key="BytesAImagen" />
+        <converters:EstadoAColorConverter x:Key="EstadoAColor" />
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <controls:Encabezado Titulo="Detalle del servicio" Subtitulo="{Binding Subtitulo}"
+                             MostrarAtras="True" ComandoAtras="{Binding VolverCommand}">
+            <controls:Encabezado.Extra>
+                <VerticalStackLayout Spacing="{StaticResource Espacio12}">
+                    <controls:IndicadorPasos Pasos="Planeado,Asignado,En curso,Por aprobar,Aprobado" Actual="{Binding EtapaIndice}"
+                                             IsVisible="{Binding MostrarEtapas}" />
+                    <Label Text="{Binding EtapaTitulo}" Style="{StaticResource TextoAyuda}" FontSize="14"
+                           TextColor="{StaticResource BlancoTexto}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </controls:Encabezado.Extra>
+        </controls:Encabezado>
+
+        <!-- Siguiente paso: siempre a la vista, sin importar cuánto se desplace el contenido -->
+        <Border Grid.Row="1" Margin="16,16,16,0" IsVisible="{Binding TieneGuia}" BackgroundColor="{StaticResource PrimarySoft}"
+                StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="12">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Espacio12}">
+                <Path Data="{StaticResource IconoUbicacion}" Fill="{StaticResource PrimaryDark}"
+                      Aspect="Uniform" WidthRequest="22" HeightRequest="22" VerticalOptions="Center" />
+                <Label Grid.Column="1" Text="{Binding Guia}" Style="{StaticResource TextoCuerpo}" FontSize="14"
+                       TextColor="{StaticResource PrimaryDeep}" VerticalOptions="Center" />
+            </Grid>
+        </Border>
+
+        <RefreshView Grid.Row="2" Command="{Binding RefrescarCommand}" IsRefreshing="{Binding Refrescando, Mode=TwoWay}"
+                     RefreshColor="{StaticResource Primary}">
+            <ScrollView>
+                <VerticalStackLayout Padding="16,20" Spacing="{StaticResource Espacio12}">
+                    <controls:AvisoError Mensaje="{Binding Error}" Comando="{Binding CargarCommand}" />
+                    <ActivityIndicator IsRunning="{Binding CargandoSinRefrescar}" IsVisible="{Binding CargandoSinRefrescar}" Color="{StaticResource Primary}" />
+
+                    <!-- Auxiliares -->
+                    <Border Style="{StaticResource TarjetaSuave}">
+                        <VerticalStackLayout Spacing="{StaticResource Espacio12}">
+                            <Grid>
+                                <controls:TituloSeccion Titulo="Asignación" Accion="Modificar" Comando="{Binding AlternarAsignacionCommand}"
+                                                        IsVisible="{Binding PuedeAsignar}" />
+                                <controls:TituloSeccion Titulo="Asignación"
+                                                        IsVisible="{Binding PuedeAsignar, Converter={StaticResource Negar}}" />
+                            </Grid>
+                            <controls:DatoFila Icono="{StaticResource IconoGrupo}" Titulo="{Binding AsignadosTitulo}" Valor="{Binding AuxiliaresTexto}" />
+                            <Border BackgroundColor="{StaticResource WarningSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="10"
+                                    IsVisible="{Binding TieneDiferencia}">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Espacio8}">
+                                    <Path Data="{StaticResource IconoAlerta}" Fill="{StaticResource WarningText}" Aspect="Uniform"
+                                          WidthRequest="16" HeightRequest="16" VerticalOptions="Center" />
+                                    <Label Grid.Column="1" Text="{Binding Diferencia}" Style="{StaticResource EtiquetaCampo}" FontSize="14"
+                                           TextColor="{StaticResource WarningText}" VerticalOptions="Center" />
+                                </Grid>
+                            </Border>
+
+                            <VerticalStackLayout IsVisible="{Binding MostrarAsignacion}" Spacing="{StaticResource Espacio12}">
+                                <BoxView HeightRequest="1" Color="{StaticResource Border}" />
+                                <controls:CampoFechaHora Etiqueta="Inicio" Fecha="{Binding FechaInicio, Mode=TwoWay}" Hora="{Binding HoraInicio, Mode=TwoWay}" />
+                                <controls:CampoFechaHora Etiqueta="Fin" Fecha="{Binding FechaFin, Mode=TwoWay}" Hora="{Binding HoraFin, Mode=TwoWay}" />
+                                <controls:CampoTexto Etiqueta="Auxiliares requeridos" Texto="{Binding Requeridos, Mode=TwoWay}"
+                                                     Icono="{StaticResource IconoGrupo}" Teclado="Numeric" LongitudMaxima="2" />
+                                <Label Text="{Binding OpcionesTexto}" Style="{StaticResource TextoSeccion}" />
+                                <Label Text="{Binding OpcionesDiferencia}" Style="{StaticResource TextoAyuda}" TextColor="{StaticResource WarningText}"
+                                       IsVisible="{Binding HayOpcionesDiferencia}" />
+                                <controls:SelectorAuxiliares Opciones="{Binding Opciones}" />
+                                <Label Text="{Binding ErrorProgramacion}" Style="{StaticResource ErrorCampo}"
+                                       IsVisible="{Binding ErrorProgramacion, Converter={StaticResource TieneTexto}}" />
+                                <Button Text="Guardar cambios" Style="{StaticResource BotonPrimario}"
+                                        Command="{Binding GuardarAsignacionCommand}" />
+                                <Label Text="Si la programación ya está confirmada, se avisa a los auxiliares que entran, salen o cambian de horario."
+                                       Style="{StaticResource TextoAyuda}" HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Datos -->
+                    <Border Style="{StaticResource TarjetaSuave}">
+                        <VerticalStackLayout Spacing="{StaticResource Espacio12}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <controls:TituloSeccion Titulo="Datos" VerticalOptions="Center" />
+                                <controls:EtiquetaEstado Grid.Column="1" Estado="{Binding Estado}" />
+                            </Grid>
+                            <controls:DatoFila Icono="{StaticResource IconoEmpresa}" Titulo="Cliente" Valor="{Binding Servicio.Cliente}" />
+                            <controls:DatoFila Icono="{StaticResource IconoUbicacion}" Titulo="Ciudad" Valor="{Binding Servicio.Ciudad}" />
+                            <controls:DatoFila Icono="{StaticResource IconoDocumento}" Titulo="Orden de servicio" Valor="{Binding Servicio.OrdenServicio}" />
+                            <controls:DatoFila Icono="{StaticResource IconoRegistro}" Titulo="Tipo de documento" Valor="{Binding Servicio.TipoDocumento}" />
+                            <controls:DatoFila Icono="{StaticResource IconoReloj}" Titulo="Programado" Valor="{Binding Programado}" />
+                            <controls:DatoFila Icono="{StaticResource IconoPersona}" Titulo="Registrado por" Valor="{Binding Registrado}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Cierre y fotos -->
+                    <Border IsVisible="{Binding TieneCierre}" Style="{StaticResource TarjetaSuave}">
+                        <VerticalStackLayout Spacing="{StaticResource Espacio12}">
+                            <Grid>
+                                <controls:TituloSeccion Titulo="Cierre" Accion="Corregir" Comando="{Binding AlternarCorreccionCommand}"
+                                                        IsVisible="{Binding PuedeCorregir}" />
+                                <controls:TituloSeccion Titulo="Cierre" IsVisible="{Binding PuedeCorregir, Converter={StaticResource Negar}}" />
+                            </Grid>
+                            <controls:DatoFila Icono="{StaticResource IconoInicio}" Titulo="Inicio real" Valor="{Binding InicioReal}" />
+                            <controls:DatoFila Icono="{StaticResource IconoBandera}" Titulo="Fin real" Valor="{Binding FinReal}" />
+                            <controls:DatoFila Icono="{StaticResource IconoRecargo}" Titulo="Recargo" Valor="{Binding Recargo}" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding RecargoPorAuxiliar}" Margin="36,0,0,0">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Label Text="{Binding .}" Style="{StaticResource TextoAyuda}" />
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+
+                            <VerticalStackLayout IsVisible="{Binding MostrarCorreccion}" Spacing="{StaticResource Espacio12}">
+                                <BoxView HeightRequest="1" Color="{StaticResource Border}" />
+                                <controls:CampoFechaHora Etiqueta="Inicio real" Fecha="{Binding FechaInicioReal, Mode=TwoWay}" Hora="{Binding HoraInicioReal, Mode=TwoWay}" />
+                                <controls:CampoFechaHora Etiqueta="Fin real" Fecha="{Binding FechaFinReal, Mode=TwoWay}" Hora="{Binding HoraFinReal, Mode=TwoWay}" />
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Espacio12}">
+                                    <VerticalStackLayout VerticalOptions="Center">
+                                        <Label Text="Con recargo" Style="{StaticResource EtiquetaCampo}" />
+                                        <Label Text="Se recalcula con las horas corregidas." Style="{StaticResource TextoAyuda}" />
+                                    </VerticalStackLayout>
+                                    <Switch Grid.Column="1" IsToggled="{Binding GeneraRecargo, Mode=TwoWay}" OnColor="{StaticResource Primary}"
+                                            VerticalOptions="Center" SemanticProperties.Description="Con recargo" />
+                                </Grid>
+                                <controls:CampoArea Etiqueta="Actividades desempeñadas" Texto="{Binding Actividades, Mode=TwoWay}" />
+                                <controls:CampoArea Etiqueta="Comentarios" Texto="{Binding Comentarios, Mode=TwoWay}" />
+                                <Label Text="{Binding ErrorCorreccion}" Style="{StaticResource ErrorCampo}"
+                                       IsVisible="{Binding ErrorCorreccion, Converter={StaticResource TieneTexto}}" />
+                                <Button Text="Guardar corrección" Style="{StaticResource BotonSecundario}" Command="{Binding GuardarCorreccionCommand}" />
+                            </VerticalStackLayout>
+                            <controls:DatoFila Icono="{StaticResource IconoLista}" Titulo="Actividades" Valor="{Binding Servicio.Actividades}" />
+                            <controls:DatoFila Icono="{StaticResource IconoDocumento}" Titulo="Comentarios" Valor="{Binding Servicio.Comentarios}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Registro fotográfico -->
+                    <Border Style="{StaticResource TarjetaSuave}" IsVisible="{Binding TieneFotos}">
+                        <VerticalStackLayout Spacing="{StaticResource Espacio12}">
+                            <controls:TituloSeccion Titulo="Registro fotográfico" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource Espacio8}" BindableLayout.ItemsSource="{Binding Fotos}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="models:FotoItem">
+                                        <Border HeightRequest="160" StrokeThickness="0" StrokeShape="RoundRectangle 14" Grid.Column="{Binding Indice}">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding AmpliarFotoCommand, Source={RelativeSource AncestorType={x:Type vm:ServicioDetalleViewModel}}, x:DataType=vm:ServicioDetalleViewModel}"
+                                                                      CommandParameter="{Binding .}" />
+                                            </Border.GestureRecognizers>
+                                            <Image Source="{Binding Contenido, Converter={StaticResource BytesAImagen}}"
+                                                   Aspect="AspectFill" SemanticProperties.Description="Foto del servicio. Toca para verla completa" />
+                                        </Border>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </Grid>
+                            <Label Text="Toca una foto para verla completa." Style="{StaticResource TextoAyuda}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Mapa con el lugar donde se cerró el servicio y se enviaron las fotos -->
+                    <Border Style="{StaticResource TarjetaSuave}" IsVisible="{Binding TieneMapa}">
+                        <VerticalStackLayout Spacing="{StaticResource Espacio12}">
+                            <controls:TituloSeccion Titulo="Lugar de cierre" Accion="Abrir en Maps" Comando="{Binding AbrirMapaCommand}" />
+                            <Border HeightRequest="240" StrokeThickness="0" StrokeShape="RoundRectangle 14" BackgroundColor="{StaticResource Surface}">
+                                <WebView Source="{Binding Mapa}" SemanticProperties.Description="Mapa con el lugar donde se cerró el servicio" />
+                            </Border>
+                            <Label Text="{Binding MapaResumen}"
+                                   Style="{StaticResource TextoAyuda}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Transporte: taxi o carro de plataforma -->
+                    <Border Style="{StaticResource TarjetaSuave}" IsVisible="{Binding MostrarTransportes}">
+                        <VerticalStackLayout Spacing="{StaticResource Espacio12}">
+                            <Grid>
+                                <controls:TituloSeccion Titulo="Transporte" Accion="+ Registrar" Comando="{Binding AgregarTransporteCommand}"
+                                                        IsVisible="{Binding PuedeTransporte}" />
+                                <controls:TituloSeccion Titulo="Transporte" IsVisible="{Binding PuedeTransporte, Converter={StaticResource Negar}}" />
+                            </Grid>
+                            <Label Text="Si tomas taxi o carro de plataforma (Uber, InDriver, DiDi), sube el recibo o el pantallazo."
+                                   Style="{StaticResource TextoAyuda}" IsVisible="{Binding TieneTransportes, Converter={StaticResource Negar}}" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Transportes}" Spacing="{StaticResource Espacio8}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="models:TransporteItem">
+                                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Espacio12}">
+                                            <Border WidthRequest="52" HeightRequest="52" StrokeThickness="0" StrokeShape="RoundRectangle 12"
+                                                    BackgroundColor="{StaticResource PrimarySoft}">
+                                                <Image Source="{Binding Foto, Converter={StaticResource BytesAImagen}}" Aspect="AspectFill"
+                                                       IsVisible="{Binding TieneFoto}" SemanticProperties.Description="Recibo del transporte" />
+                                            </Border>
+                                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                                <Label Text="{Binding Titulo}" Style="{StaticResource EtiquetaCampo}" />
+                                                <Label Text="{Binding Detalle}" Style="{StaticResource TextoAyuda}" />
+                                            </VerticalStackLayout>
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Historial en línea de tiempo -->
+                    <Border Style="{StaticResource TarjetaSuave}">
+                        <VerticalStackLayout Spacing="{StaticResource Espacio12}">
+                            <controls:TituloSeccion Titulo="Historial" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Eventos}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="models:EventoItem">
+                                        <Grid ColumnDefinitions="20,*,Auto" ColumnSpacing="{StaticResource Espacio8}">
+                                            <BoxView WidthRequest="2" Color="{StaticResource Border}" HorizontalOptions="Center"
+                                                     IsVisible="{Binding TieneSiguiente}" Margin="0,14,0,0" />
+                                            <Ellipse WidthRequest="12" HeightRequest="12" Margin="0,4,0,0"
+                                                     Fill="{Binding Etapa, Converter={StaticResource EstadoAColor}}"
+                                                     HorizontalOptions="Center" VerticalOptions="Start" />
+                                            <VerticalStackLayout Grid.Column="1" Padding="0,0,0,16">
+                                                <Label Text="{Binding Titulo}" Style="{StaticResource EtiquetaCampo}" />
+                                                <Label Text="{Binding Detalle}" Style="{StaticResource TextoAyuda}" />
+                                                <Label Text="{Binding Nota}" IsVisible="{Binding TieneNota}" Style="{StaticResource TextoAyuda}" />
+                                            </VerticalStackLayout>
+                                            <Grid Grid.Column="2" WidthRequest="48" HeightRequest="48" VerticalOptions="Start" Margin="0,-8,-8,0"
+                                                  IsVisible="{Binding TieneUbicacion}"
+                                                  SemanticProperties.Description="Ver ubicación en el mapa">
+                                                <Grid.GestureRecognizers>
+                                                    <TapGestureRecognizer Command="{Binding VerUbicacionCommand, Source={RelativeSource AncestorType={x:Type vm:ServicioDetalleViewModel}}, x:DataType=vm:ServicioDetalleViewModel}"
+                                                                          CommandParameter="{Binding .}" />
+                                                </Grid.GestureRecognizers>
+                                                <Path Data="{StaticResource IconoUbicacion}" Fill="{StaticResource Primary}"
+                                                      Aspect="Uniform" WidthRequest="22" HeightRequest="22"
+                                                      HorizontalOptions="Center" VerticalOptions="Center" />
+                                            </Grid>
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Label Text="No se pudo hacer: marcar fallido" Style="{StaticResource EnlaceTexto}" TextColor="{StaticResource WarningText}"
+                           IsVisible="{Binding PuedeFallido}" HorizontalOptions="Center" Padding="16,12">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding FallidoCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                    <Label Text="Reabrir servicio" Style="{StaticResource EnlaceTexto}"
+                           IsVisible="{Binding PuedeReabrir}" HorizontalOptions="Center" Padding="16,12">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ReabrirCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                    <Label Text="Cancelar servicio" Style="{StaticResource EnlaceTexto}" TextColor="{StaticResource Error}"
+                           IsVisible="{Binding PuedeCancelar}" HorizontalOptions="Center" Padding="16,12">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding CancelarCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                    <Label Text="Eliminar servicio" Style="{StaticResource EnlaceTexto}" TextColor="{StaticResource Error}"
+                           IsVisible="{Binding PuedeEliminar}" HorizontalOptions="Center" Padding="16,12">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding EliminarCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+
+        <Border Grid.Row="3" Style="{StaticResource BarraAcciones}" IsVisible="{Binding TieneAccion}">
+            <VerticalStackLayout Spacing="{StaticResource Espacio8}">
+                <Button Text="Confirmar programación y avisar" Style="{StaticResource BotonPrimario}"
+                        Command="{Binding ConfirmarCommand}" IsVisible="{Binding PuedeConfirmar}" />
+                <Button Text="Aprobar servicio" Style="{StaticResource BotonPrimario}"
+                        Command="{Binding AprobarCommand}" IsVisible="{Binding PuedeAprobar}" />
+                <Button Text="{Binding TextoIniciar}" Style="{StaticResource BotonPrimario}"
+                        Command="{Binding IniciarCommand}" IsVisible="{Binding PuedeIniciar}" />
+                <!-- La ubicación se captura al cerrar, en la pantalla de cierre. -->
+                <Button Text="Cerrar servicio" Style="{StaticResource BotonPrimario}"
+                        Command="{Binding CerrarCommand}" IsVisible="{Binding PuedeCerrar}" />
+            </VerticalStackLayout>
+        </Border>
+        <controls:VisorFoto Grid.RowSpan="10" Grid.ColumnSpan="10" Foto="{Binding FotoAmpliada.Contenido}"
+                            IsVisible="{Binding HayFotoAmpliada}" ComandoCerrar="{Binding CerrarFotoCommand}" />
+        <!-- Loader global: cubre la página y bloquea toques mientras se guarda -->
+        <controls:CapaCarga Grid.RowSpan="10" Grid.ColumnSpan="10" />
+    </Grid>
+</ContentPage>

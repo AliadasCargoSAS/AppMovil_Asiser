@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Aviso nuevo que baja desde arriba: ícono y color según el tipo, toque para abrir y X para cerrar. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             x:Class="AsiserApp.Controls.AvisoFlotante"
+             x:Name="Root"
+             x:DataType="controls:AvisoFlotante"
+             IsVisible="False"
+             VerticalOptions="Start"
+             ZIndex="80">
+    <Border x:Name="Tarjeta" Margin="12,30,12,0" Padding="12" StrokeThickness="0" StrokeShape="RoundRectangle 18"
+            BackgroundColor="{StaticResource Surface}">
+        <Border.Shadow>
+            <Shadow Brush="{StaticResource PrimaryDeep}" Offset="0,8" Radius="24" Opacity="0.28" />
+        </Border.Shadow>
+        <Border.GestureRecognizers>
+            <TapGestureRecognizer Command="{Binding ComandoAbrir, Source={x:Reference Root}}" />
+            <SwipeGestureRecognizer Direction="Up" Command="{Binding ComandoCerrar, Source={x:Reference Root}}" />
+        </Border.GestureRecognizers>
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Espacio12}">
+            <Border x:Name="Circulo" WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 22"
+                    VerticalOptions="Center">
+                <Path x:Name="Figura" Aspect="Uniform" WidthRequest="20" HeightRequest="20"
+                      HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+            <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                <Label Text="{Binding Titulo, Source={x:Reference Root}}" Style="{StaticResource EtiquetaCampo}" FontSize="15"
+                       LineBreakMode="TailTruncation" />
+                <Label Text="{Binding Mensaje, Source={x:Reference Root}}" Style="{StaticResource TextoCuerpo}" FontSize="13"
+                       MaxLines="2" LineBreakMode="TailTruncation" />
+                <Label Text="Toca para ver el servicio" Style="{StaticResource TextoAyuda}" FontSize="12"
+                       TextColor="{StaticResource Primary}" />
+            </VerticalStackLayout>
+            <Grid Grid.Column="2" WidthRequest="40" HeightRequest="40" VerticalOptions="Start" Margin="0,-6,-6,0"
+                  SemanticProperties.Description="Cerrar aviso">
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ComandoCerrar, Source={x:Reference Root}}" />
+                </Grid.GestureRecognizers>
+                <Label Text="✕" FontSize="16" TextColor="{StaticResource TextSecondary}"
+                       HorizontalOptions="Center" VerticalOptions="Center" />
+            </Grid>
+        </Grid>
+    </Border>
+</ContentView>

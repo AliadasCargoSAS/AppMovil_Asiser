@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AsiserApp.ViewModels"
+             xmlns:models="clr-namespace:AsiserApp.Models"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             xmlns:converters="clr-namespace:AsiserApp.Converters"
+             x:Class="AsiserApp.Views.CerrarServicioPage"
+             x:DataType="vm:CerrarServicioViewModel"
+             Style="{StaticResource PaginaBase}"
+             Title="Cerrar servicio">
+
+    <ContentPage.Resources>
+        <converters:BytesAImagenConverter x:Key="BytesAImagen" />
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <controls:Encabezado Titulo="Cerrar servicio" Subtitulo="Completa los pasos para cerrarlo"
+                             MostrarAtras="True" ComandoAtras="{Binding VolverCommand}">
+            <controls:Encabezado.Extra>
+                <controls:IndicadorPasos Pasos="Actividades,Recargo,Fotos,Confirmar" Actual="{Binding Paso}" />
+            </controls:Encabezado.Extra>
+        </controls:Encabezado>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16,20" Spacing="{StaticResource Espacio16}">
+                <VerticalStackLayout Spacing="{StaticResource Espacio4}">
+                    <Label Text="{Binding PasoTitulo}" Style="{StaticResource TextoSeccion}" />
+                    <Label Text="{Binding PasoNombre}" Style="{StaticResource TextoTitulo}" />
+                    <Label Text="{Binding PasoDescripcion}" Style="{StaticResource TextoAyuda}" FontSize="14" />
+                </VerticalStackLayout>
+
+                <controls:AvisoError Mensaje="{Binding Error}" />
+
+                <controls:PanelPasos Paso="{Binding Paso}">
+                    <Grid>
+                        <!-- Paso 1: actividades -->
+                        <Border IsVisible="{Binding EsPaso0}" Style="{StaticResource TarjetaSuave}">
+                            <VerticalStackLayout Spacing="{StaticResource Espacio8}">
+                                <controls:CampoArea Etiqueta="Actividades desempeñadas" Texto="{Binding Actividades, Mode=TwoWay}"
+                                                    Error="{Binding ErrorActividades}" />
+                                <controls:CampoArea Etiqueta="Comentarios" Texto="{Binding Comentarios, Mode=TwoWay}"
+                                                    Error="{Binding ErrorComentarios}" />
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Paso 2: recargo -->
+                        <Border IsVisible="{Binding EsPaso1}" Style="{StaticResource TarjetaSuave}">
+                            <VerticalStackLayout Spacing="{StaticResource Espacio16}">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Espacio12}">
+                                    <controls:DatoFila Icono="{StaticResource IconoRecargo}" Titulo="¿Genera recargo?" Valor="{Binding RecargoTexto}" />
+                                    <Switch Grid.Column="1" IsToggled="{Binding GeneraRecargo, Mode=TwoWay}"
+                                            OnColor="{StaticResource Primary}" VerticalOptions="Center"
+                                            SemanticProperties.Description="Genera recargo" />
+                                </Grid>
+                                <Label Style="{StaticResource TextoAyuda}" FontSize="14"
+                                       Text="Con las horas reales del servicio la app aplica un solo recargo: festivo si fue festivo, dominical si fue domingo, y si no, hora extra o nocturno, el que tenga mayor valor." />
+                                <!-- Cálculo informativo: como si se cerrara ahora -->
+                                <Border IsVisible="{Binding TieneEstimado}" BackgroundColor="{StaticResource PrimarySoft}"
+                                        StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="14,12">
+                                    <VerticalStackLayout Spacing="{StaticResource Espacio4}">
+                                        <Label Text="Cálculo de tu recargo (informativo)" Style="{StaticResource TextoSeccion}" />
+                                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Espacio12}">
+                                            <Label Text="{Binding EstimadoClase}" Style="{StaticResource EtiquetaCampo}" VerticalOptions="Center" />
+                                            <Label Grid.Column="1" Text="{Binding EstimadoValor}" FontFamily="OpenSansSemibold" FontSize="20"
+                                                   TextColor="{StaticResource PrimaryDark}" VerticalOptions="Center" />
+                                        </Grid>
+                                        <Label Text="{Binding EstimadoDetalle}" Style="{StaticResource TextoAyuda}" />
+                                        <Label Text="Se calcula con la hora en que cierres. Planeación lo revisa al aprobar."
+                                               Style="{StaticResource TextoAyuda}" FontSize="12" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- Paso 3: fotos -->
+                        <VerticalStackLayout IsVisible="{Binding EsPaso2}" Spacing="{StaticResource Espacio12}">
+                            <Border Stroke="{StaticResource PrimaryLight}" StrokeThickness="1.5" StrokeDashArray="5,4"
+                                    StrokeShape="RoundRectangle 18" BackgroundColor="{StaticResource Surface}" Padding="16,24"
+                                    IsVisible="{Binding PuedeAgregarFoto}" SemanticProperties.Description="Agregar foto">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding AgregarFotoCommand}" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="{StaticResource Espacio8}" HorizontalOptions="Center">
+                                    <Border WidthRequest="56" HeightRequest="56" StrokeThickness="0" StrokeShape="RoundRectangle 28"
+                                            BackgroundColor="{StaticResource PrimarySoft}" HorizontalOptions="Center">
+                                        <Path Data="{StaticResource IconoCamara}" Fill="{StaticResource Primary}" Aspect="Uniform"
+                                              WidthRequest="26" HeightRequest="26" HorizontalOptions="Center" VerticalOptions="Center" />
+                                    </Border>
+                                    <Label Text="Agregar foto" Style="{StaticResource EnlaceTexto}" HorizontalOptions="Center" />
+                                    <Label Text="{Binding FotosTexto}" Style="{StaticResource TextoAyuda}" HorizontalOptions="Center" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <Label Text="{Binding ErrorFotos}" Style="{StaticResource ErrorCampo}"
+                                       IsVisible="{Binding ErrorFotos, Converter={StaticResource TieneTexto}}" />
+                            <Label Text="{Binding FotosTexto}" Style="{StaticResource TextoAyuda}" HorizontalOptions="Center"
+                                   IsVisible="{Binding PuedeAgregarFoto, Converter={StaticResource Negar}}" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="{StaticResource Espacio8}" BindableLayout.ItemsSource="{Binding Fotos}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="models:FotoItem">
+                                        <Border HeightRequest="150" StrokeThickness="0" StrokeShape="RoundRectangle 14"
+                                                Grid.Column="{Binding Indice}">
+                                            <Border.GestureRecognizers>
+                                                <TapGestureRecognizer Command="{Binding AmpliarFotoCommand, Source={RelativeSource AncestorType={x:Type vm:CerrarServicioViewModel}}, x:DataType=vm:CerrarServicioViewModel}"
+                                                                      CommandParameter="{Binding .}" />
+                                            </Border.GestureRecognizers>
+                                            <Grid>
+                                                <Image Source="{Binding Contenido, Converter={StaticResource BytesAImagen}}"
+                                                       Aspect="AspectFill" SemanticProperties.Description="Foto del servicio. Toca para verla completa" />
+                                                <!-- Quitar foto: área táctil de 48 con el círculo de 30 adentro -->
+                                                <Grid WidthRequest="48" HeightRequest="48" HorizontalOptions="End" VerticalOptions="Start"
+                                                      SemanticProperties.Description="Quitar foto">
+                                                    <Grid.GestureRecognizers>
+                                                        <TapGestureRecognizer Command="{Binding QuitarFotoCommand, Source={RelativeSource AncestorType={x:Type vm:CerrarServicioViewModel}}, x:DataType=vm:CerrarServicioViewModel}"
+                                                                              CommandParameter="{Binding .}" />
+                                                    </Grid.GestureRecognizers>
+                                                    <Border WidthRequest="30" HeightRequest="30" StrokeThickness="0" StrokeShape="RoundRectangle 15"
+                                                            BackgroundColor="{StaticResource Error}" HorizontalOptions="Center" VerticalOptions="Center">
+                                                        <Label Text="✕" TextColor="{StaticResource White}" FontSize="14" FontFamily="OpenSansSemibold"
+                                                               HorizontalOptions="Center" VerticalOptions="Center" />
+                                                    </Border>
+                                                </Grid>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </Grid>
+                        </VerticalStackLayout>
+
+                        <!-- Paso 4: confirmar -->
+                        <VerticalStackLayout IsVisible="{Binding EsPaso3}" Spacing="{StaticResource Espacio12}">
+                            <Border Style="{StaticResource TarjetaSuave}">
+                                <VerticalStackLayout Spacing="{StaticResource Espacio12}">
+                                    <controls:DatoFila Icono="{StaticResource IconoLista}" Titulo="Actividades" Valor="{Binding Actividades}" />
+                                    <controls:DatoFila Icono="{StaticResource IconoDocumento}" Titulo="Comentarios" Valor="{Binding Comentarios}" />
+                                    <controls:DatoFila Icono="{StaticResource IconoRecargo}" Titulo="Recargo" Valor="{Binding RecargoTexto}" />
+                                    <controls:DatoFila Icono="{StaticResource IconoCamara}" Titulo="Fotos" Valor="{Binding FotosTexto}" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <Border BackgroundColor="{StaticResource PrimarySoft}" StrokeThickness="0"
+                                    StrokeShape="RoundRectangle 14" Padding="12">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Espacio12}">
+                                    <Path Data="{StaticResource IconoUbicacion}" Fill="{StaticResource PrimaryDark}"
+                                          Aspect="Uniform" WidthRequest="22" HeightRequest="22" VerticalOptions="Center" />
+                                    <Label Grid.Column="1" Style="{StaticResource TextoCuerpo}" FontSize="14"
+                                           TextColor="{StaticResource PrimaryDeep}" VerticalOptions="Center"
+                                           Text="Al cerrar se captura tu ubicación actual y el servicio ya no se podrá editar." />
+                                </Grid>
+                            </Border>
+                        </VerticalStackLayout>
+                    </Grid>
+                </controls:PanelPasos>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Border Grid.Row="2" Style="{StaticResource BarraAcciones}">
+            <Grid ColumnDefinitions="*,2*" ColumnSpacing="{StaticResource Espacio12}">
+                <Button Text="Atrás" Style="{StaticResource BotonSecundario}"
+                        Command="{Binding VolverCommand}" IsVisible="{Binding PuedeVolverPaso}" />
+                <Button Grid.ColumnSpan="2" Text="{Binding TextoSiguiente}" Style="{StaticResource BotonPrimario}"
+                        Command="{Binding SiguienteCommand}">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" Binding="{Binding PuedeVolverPaso}" Value="True">
+                            <Setter Property="Grid.Column" Value="1" />
+                            <Setter Property="Grid.ColumnSpan" Value="1" />
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+            </Grid>
+        </Border>
+        <controls:VisorFoto Grid.RowSpan="10" Grid.ColumnSpan="10" Foto="{Binding FotoAmpliada.Contenido}"
+                            IsVisible="{Binding HayFotoAmpliada}" ComandoCerrar="{Binding CerrarFotoCommand}" />
+        <!-- Loader global: cubre la página y bloquea toques mientras se guarda -->
+        <controls:CapaCarga Grid.RowSpan="10" Grid.ColumnSpan="10" />
+    </Grid>
+</ContentPage>

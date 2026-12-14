@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Campo de formulario: etiqueta flotante, ícono, entrada, mostrar/ocultar clave y mensaje de error. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             x:Class="AsiserApp.Controls.CampoTexto"
+             x:Name="Root"
+             x:DataType="controls:CampoTexto">
+    <VerticalStackLayout Spacing="{StaticResource Espacio8}">
+        <!-- Margen superior: espacio para la etiqueta cuando sube al borde. -->
+        <Grid Margin="0,10,0,0">
+            <Border x:Name="Marco" Style="{StaticResource MarcoCampo}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Espacio12}">
+                    <Path x:Name="IconoCampo"
+                          Data="{Binding Icono, Source={x:Reference Root}}"
+                          Fill="{StaticResource Gray400}"
+                          Aspect="Uniform"
+                          WidthRequest="20" HeightRequest="20"
+                          VerticalOptions="Center" />
+
+                    <Entry x:Name="Entrada"
+                           Grid.Column="1"
+                           Style="{StaticResource EntradaCampo}"
+                           Text="{Binding Texto, Source={x:Reference Root}, Mode=TwoWay}"
+                           Keyboard="{Binding Teclado, Source={x:Reference Root}}"
+                           MaxLength="{Binding LongitudMaxima, Source={x:Reference Root}}"
+                           ReturnType="{Binding TipoRetorno, Source={x:Reference Root}}"
+                           ReturnCommand="{Binding ComandoRetorno, Source={x:Reference Root}}"
+                           IsPassword="{Binding EsClave, Source={x:Reference Root}}"
+                           SemanticProperties.Description="{Binding Etiqueta, Source={x:Reference Root}}" />
+
+                    <Grid x:Name="BotonVer"
+                          Grid.Column="2"
+                          WidthRequest="48" HeightRequest="48"
+                          Margin="0,0,-10,0"
+                          IsVisible="{Binding EsClave, Source={x:Reference Root}}"
+                          SemanticProperties.Description="Mostrar u ocultar la clave">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="AlTocarVer" />
+                        </Grid.GestureRecognizers>
+                        <Path x:Name="IconoVer"
+                              Data="{StaticResource IconoOjo}"
+                              Fill="{StaticResource Gray500}"
+                              Aspect="Uniform"
+                              WidthRequest="22" HeightRequest="22"
+                              HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Etiqueta flotante: descansa dentro del campo y sube al borde al enfocar o al tener texto.
+                 InputTransparent para que el toque llegue a la entrada. -->
+            <Label x:Name="EtiquetaFlotante"
+                   Text="{Binding Etiqueta, Source={x:Reference Root}}"
+                   Style="{StaticResource EtiquetaCampo}"
+                   FontSize="16"
+                   TextColor="{StaticResource TextSecondary}"
+                   BackgroundColor="{StaticResource Surface}"
+                   Padding="4,0"
+                   HorizontalOptions="Start"
+                   VerticalOptions="Center"
+                   AnchorX="0"
+                   InputTransparent="True" />
+        </Grid>
+
+        <Label x:Name="EtiquetaError"
+               Text="{Binding Error, Source={x:Reference Root}}"
+               Style="{StaticResource ErrorCampo}"
+               IsVisible="False" />
+    </VerticalStackLayout>
+</ContentView>

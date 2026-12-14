@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AsiserApp.ViewModels"
+             xmlns:models="clr-namespace:AsiserApp.Models"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             xmlns:converters="clr-namespace:AsiserApp.Converters"
+             x:Class="AsiserApp.Views.CalendarioView"
+             x:DataType="vm:CalendarioViewModel">
+
+    <ContentView.Resources>
+        <converters:EstadoAColorConverter x:Key="EstadoAColor" />
+    </ContentView.Resources>
+
+    <RefreshView Command="{Binding RefrescarCommand}" IsRefreshing="{Binding Refrescando, Mode=TwoWay}"
+                 RefreshColor="{StaticResource Primary}">
+        <ScrollView>
+            <VerticalStackLayout>
+                <controls:Encabezado Titulo="Planeación" Subtitulo="Asignaciones de auxiliares por día">
+                    <controls:Encabezado.Extra>
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="{StaticResource Espacio8}" Margin="0,0,0,12">
+                            <controls:CifraEncabezado Valor="{Binding TotalMes}" Titulo="Este mes" />
+                            <controls:CifraEncabezado Grid.Column="1" Valor="{Binding EnCursoMes}" Titulo="En curso" />
+                            <controls:CifraEncabezado Grid.Column="2" Valor="{Binding SinAsignarMes}" Titulo="En borrador" />
+                        </Grid>
+                    </controls:Encabezado.Extra>
+                </controls:Encabezado>
+
+                <!-- Mes: sube sobre el encabezado -->
+                <Border Style="{StaticResource TarjetaSuave}" Margin="16,-20,16,0" Padding="12,12,12,8">
+                    <VerticalStackLayout>
+                        <!-- Cambio de vista -->
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="{StaticResource Espacio8}">
+                            <controls:ChipFiltro Texto="Calendario" Seleccionado="{Binding VerMes}"
+                                                 Comando="{Binding CambiarVistaCommand}" Parametro="{x:Static vm:VistaCalendario.Mes}" />
+                            <controls:ChipFiltro Grid.Column="1" Texto="Asignación" Seleccionado="{Binding VerAsignacion}"
+                                                 Comando="{Binding CambiarVistaCommand}" Parametro="{x:Static vm:VistaCalendario.Asignacion}" />
+                            <controls:ChipFiltro Grid.Column="2" Texto="Semana" Seleccionado="{Binding VerSemana}"
+                                                 Comando="{Binding CambiarVistaCommand}" Parametro="{x:Static vm:VistaCalendario.Semana}" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="48,*,48">
+                            <Grid HeightRequest="48" SemanticProperties.Description="Anterior">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding AnteriorCommand}" />
+                                </Grid.GestureRecognizers>
+                                <Path Data="{StaticResource IconoAnterior}" Fill="{StaticResource Primary}" Aspect="Uniform"
+                                      WidthRequest="24" HeightRequest="24" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Grid>
+                            <Label Grid.Column="1" Text="{Binding MesTitulo}" Style="{StaticResource TextoSubtitulo}"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                            <Grid Grid.Column="2" HeightRequest="48" SemanticProperties.Description="Siguiente">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SiguienteCommand}" />
+                                </Grid.GestureRecognizers>
+                                <Path Data="{StaticResource IconoSiguiente}" Fill="{StaticResource Primary}" Aspect="Uniform"
+                                      WidthRequest="24" HeightRequest="24" HorizontalOptions="Center" VerticalOptions="Center" />
+                            </Grid>
+                        </Grid>
+
+                        <Grid ColumnDefinitions="*,*,*,*,*,*,*" Margin="0,0,0,4"
+                              IsVisible="{Binding VerSemana, Converter={StaticResource Negar}}">
+                            <Label Grid.Column="0" Text="L" Style="{StaticResource TextoAyuda}" HorizontalOptions="Center" />
+                            <Label Grid.Column="1" Text="M" Style="{StaticResource TextoAyuda}" HorizontalOptions="Center" />
+                            <Label Grid.Column="2" Text="M" Style="{StaticResource TextoAyuda}" HorizontalOptions="Center" />
+                            <Label Grid.Column="3" Text="J" Style="{StaticResource TextoAyuda}" HorizontalOptions="Center" />
+                            <Label Grid.Column="4" Text="V" Style="{StaticResource TextoAyuda}" HorizontalOptions="Center" />
+                            <Label Grid.Column="5" Text="S" Style="{StaticResource TextoAyuda}" HorizontalOptions="Center" />
+                            <Label Grid.Column="6" Text="D" Style="{StaticResource TextoAyuda}" HorizontalOptions="Center" />
+                        </Grid>
+
+                        <!-- 6 filas fijas de 44 -->
+                        <CollectionView ItemsSource="{Binding Dias}" HeightRequest="264" IsVisible="{Binding VerMes}">
+                            <CollectionView.ItemsLayout>
+                                <GridItemsLayout Orientation="Vertical" Span="7" />
+                            </CollectionView.ItemsLayout>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="models:DiaCalendario">
+                                    <Grid HeightRequest="44">
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding SeleccionarDiaCommand, Source={RelativeSource AncestorType={x:Type vm:CalendarioViewModel}}, x:DataType=vm:CalendarioViewModel}"
+                                                                  CommandParameter="{Binding .}" />
+                                        </Grid.GestureRecognizers>
+                                        <Border WidthRequest="38" HeightRequest="38" StrokeThickness="0"
+                                                StrokeShape="RoundRectangle 19"
+                                                BackgroundColor="Transparent"
+                                                HorizontalOptions="Center" VerticalOptions="Center">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding EsHoy}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{StaticResource PrimarySoft}" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Border" Binding="{Binding Seleccionado}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{StaticResource PrimaryDark}" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <Grid>
+                                                <Label Text="{Binding Numero}" FontFamily="OpenSansSemibold" FontSize="14"
+                                                       TextColor="{StaticResource Gray300}"
+                                                       HorizontalOptions="Center" VerticalOptions="Center">
+                                                    <Label.Triggers>
+                                                        <DataTrigger TargetType="Label" Binding="{Binding EsDelMes}" Value="True">
+                                                            <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+                                                        </DataTrigger>
+                                                        <DataTrigger TargetType="Label" Binding="{Binding Seleccionado}" Value="True">
+                                                            <Setter Property="TextColor" Value="{StaticResource White}" />
+                                                        </DataTrigger>
+                                                    </Label.Triggers>
+                                                </Label>
+                                                <Ellipse WidthRequest="6" HeightRequest="6"
+                                                         Fill="{StaticResource Warning}"
+                                                         IsVisible="{Binding TieneServicios}"
+                                                         HorizontalOptions="Center" VerticalOptions="End" Margin="0,0,0,3">
+                                                    <Ellipse.Triggers>
+                                                        <DataTrigger TargetType="Ellipse" Binding="{Binding Seleccionado}" Value="True">
+                                                            <Setter Property="Fill" Value="{StaticResource WhiteBrush}" />
+                                                        </DataTrigger>
+                                                    </Ellipse.Triggers>
+                                                </Ellipse>
+                                            </Grid>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+
+                        <!-- Asignación: 6 filas fijas de 104, con los servicios dentro de cada día -->
+                        <CollectionView ItemsSource="{Binding Dias}" HeightRequest="624" IsVisible="{Binding VerAsignacion}">
+                            <CollectionView.ItemsLayout>
+                                <GridItemsLayout Orientation="Vertical" Span="7" />
+                            </CollectionView.ItemsLayout>
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="models:DiaCalendario">
+                                    <Grid HeightRequest="104" Padding="1">
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding SeleccionarDiaCommand, Source={RelativeSource AncestorType={x:Type vm:CalendarioViewModel}}, x:DataType=vm:CalendarioViewModel}"
+                                                                  CommandParameter="{Binding .}" />
+                                        </Grid.GestureRecognizers>
+                                        <Border Stroke="{StaticResource Border}" StrokeThickness="1" StrokeShape="RoundRectangle 8"
+                                                BackgroundColor="{StaticResource Surface}" Padding="2" Opacity="0.45">
+                                            <Border.Triggers>
+                                                <DataTrigger TargetType="Border" Binding="{Binding EsDelMes}" Value="True">
+                                                    <Setter Property="Opacity" Value="1" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Border" Binding="{Binding EsHoy}" Value="True">
+                                                    <Setter Property="BackgroundColor" Value="{StaticResource PrimarySoft}" />
+                                                </DataTrigger>
+                                                <DataTrigger TargetType="Border" Binding="{Binding Seleccionado}" Value="True">
+                                                    <Setter Property="Stroke" Value="{StaticResource PrimaryDark}" />
+                                                    <Setter Property="StrokeThickness" Value="2" />
+                                                </DataTrigger>
+                                            </Border.Triggers>
+                                            <VerticalStackLayout Spacing="2">
+                                                <Label Text="{Binding Numero}" FontFamily="OpenSansSemibold" FontSize="12"
+                                                       TextColor="{StaticResource TextPrimary}" HorizontalOptions="Center" />
+                                                <VerticalStackLayout Spacing="2" BindableLayout.ItemsSource="{Binding Visibles}">
+                                                    <BindableLayout.ItemTemplate>
+                                                        <DataTemplate x:DataType="models:ServicioItem">
+                                                            <!-- Pastilla rellena con el color de la etapa: se distingue de un vistazo. -->
+                                                            <Border StrokeThickness="0" StrokeShape="RoundRectangle 4" HeightRequest="18"
+                                                                    BackgroundColor="{Binding Estado, Converter={StaticResource EstadoAColor}}"
+                                                                    ToolTipProperties.Text="{Binding InfoCursor}"
+                                                                    SemanticProperties.Description="{Binding InfoCursor}">
+                                                                <Border.GestureRecognizers>
+                                                                    <TapGestureRecognizer Command="{Binding VerInfoServicioCommand, Source={RelativeSource AncestorType={x:Type vm:CalendarioViewModel}}, x:DataType=vm:CalendarioViewModel}"
+                                                                                          CommandParameter="{Binding .}" />
+                                                                </Border.GestureRecognizers>
+                                                                <Label Text="{Binding Asignado}" FontFamily="OpenSansSemibold" FontSize="10"
+                                                                       TextColor="{StaticResource White}" Padding="4,0" VerticalOptions="Center"
+                                                                       LineBreakMode="TailTruncation" />
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </BindableLayout.ItemTemplate>
+                                                </VerticalStackLayout>
+                                                <Label Text="{Binding MasTexto}" IsVisible="{Binding TieneMas}" FontFamily="OpenSansSemibold" FontSize="10"
+                                                       TextColor="{StaticResource PrimaryDark}" HorizontalOptions="Center" />
+                                            </VerticalStackLayout>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+
+                        <!-- Semana: un renglón por día con todos sus servicios -->
+                        <VerticalStackLayout IsVisible="{Binding VerSemana}" BindableLayout.ItemsSource="{Binding Semana}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:DiaCalendario">
+                                    <Grid ColumnDefinitions="48,*" RowDefinitions="Auto,Auto" ColumnSpacing="{StaticResource Espacio8}" Padding="0,8,0,0">
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding SeleccionarDiaCommand, Source={RelativeSource AncestorType={x:Type vm:CalendarioViewModel}}, x:DataType=vm:CalendarioViewModel}"
+                                                                  CommandParameter="{Binding .}" />
+                                        </Grid.GestureRecognizers>
+                                        <VerticalStackLayout HorizontalOptions="Center" Spacing="2">
+                                            <Label Text="{Binding NombreDia}" Style="{StaticResource TextoAyuda}" HorizontalOptions="Center" />
+                                            <Border WidthRequest="36" HeightRequest="36" StrokeThickness="0" StrokeShape="RoundRectangle 18"
+                                                    BackgroundColor="Transparent">
+                                                <Border.Triggers>
+                                                    <DataTrigger TargetType="Border" Binding="{Binding EsHoy}" Value="True">
+                                                        <Setter Property="BackgroundColor" Value="{StaticResource PrimarySoft}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger TargetType="Border" Binding="{Binding Seleccionado}" Value="True">
+                                                        <Setter Property="BackgroundColor" Value="{StaticResource PrimaryDark}" />
+                                                    </DataTrigger>
+                                                </Border.Triggers>
+                                                <Label Text="{Binding Numero}" FontFamily="OpenSansSemibold" FontSize="15"
+                                                       TextColor="{StaticResource TextPrimary}"
+                                                       HorizontalOptions="Center" VerticalOptions="Center">
+                                                    <Label.Triggers>
+                                                        <DataTrigger TargetType="Label" Binding="{Binding Seleccionado}" Value="True">
+                                                            <Setter Property="TextColor" Value="{StaticResource White}" />
+                                                        </DataTrigger>
+                                                    </Label.Triggers>
+                                                </Label>
+                                            </Border>
+                                        </VerticalStackLayout>
+
+                                        <VerticalStackLayout Grid.Column="1" Spacing="{StaticResource Espacio8}" VerticalOptions="Center"
+                                                             BindableLayout.ItemsSource="{Binding Todos}">
+                                            <BindableLayout.EmptyView>
+                                                <Label Text="Sin servicios" Style="{StaticResource TextoAyuda}" />
+                                            </BindableLayout.EmptyView>
+                                            <BindableLayout.ItemTemplate>
+                                                <DataTemplate x:DataType="models:ServicioItem">
+                                                    <Border StrokeThickness="0" StrokeShape="RoundRectangle 10" MinimumHeightRequest="48"
+                                                            BackgroundColor="{Binding Estado, Converter={StaticResource EstadoAColor}, ConverterParameter=Suave}"
+                                                            ToolTipProperties.Text="{Binding InfoCursor}">
+                                                        <Border.GestureRecognizers>
+                                                            <TapGestureRecognizer Command="{Binding VerInfoServicioCommand, Source={RelativeSource AncestorType={x:Type vm:CalendarioViewModel}}, x:DataType=vm:CalendarioViewModel}"
+                                                                                  CommandParameter="{Binding .}" />
+                                                        </Border.GestureRecognizers>
+                                                        <Grid ColumnDefinitions="6,*">
+                                                            <BoxView Color="{Binding Estado, Converter={StaticResource EstadoAColor}}" />
+                                                            <VerticalStackLayout Grid.Column="1" Padding="10,6">
+                                                                <Label Text="{Binding HoraCliente}" Style="{StaticResource EtiquetaCampo}" FontSize="14"
+                                                                       LineBreakMode="TailTruncation" />
+                                                                <Label Text="{Binding AsignadoEtapa}" Style="{StaticResource TextoAyuda}" FontFamily="OpenSansSemibold"
+                                                                       TextColor="{Binding Estado, Converter={StaticResource EstadoAColor}, ConverterParameter=Texto}"
+                                                                       LineBreakMode="TailTruncation" />
+                                                            </VerticalStackLayout>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </BindableLayout.ItemTemplate>
+                                        </VerticalStackLayout>
+
+                                        <BoxView Grid.Row="1" Grid.ColumnSpan="2" HeightRequest="1" Color="{StaticResource Border}" Margin="0,8,0,0" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+
+                        <!-- Significado de los colores -->
+                        <FlexLayout Wrap="Wrap" IsVisible="{Binding VerMes, Converter={StaticResource Negar}}" Margin="0,8,0,0">
+                            <controls:EtiquetaEstado Estado="Planeado" Margin="0,0,6,6" />
+                            <controls:EtiquetaEstado Estado="Asignado" Margin="0,0,6,6" />
+                            <controls:EtiquetaEstado Estado="EnCurso" Margin="0,0,6,6" />
+                            <controls:EtiquetaEstado Estado="Cerrado" Margin="0,0,6,6" />
+                            <controls:EtiquetaEstado Estado="Aprobado" Margin="0,0,6,6" />
+                            <controls:EtiquetaEstado Estado="Fallido" Margin="0,0,6,6" />
+                            <controls:EtiquetaEstado Estado="Cancelado" Margin="0,0,6,6" />
+                        </FlexLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Servicios del día -->
+                <VerticalStackLayout Padding="16,20,16,8" Spacing="{StaticResource Espacio12}">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource Espacio8}">
+                        <Label Text="{Binding DiaTitulo}" Style="{StaticResource TextoSubtitulo}" VerticalOptions="Center" />
+                        <ActivityIndicator Grid.Column="1" IsRunning="{Binding CargandoSinRefrescar}" IsVisible="{Binding CargandoSinRefrescar}"
+                                           Color="{StaticResource Primary}" WidthRequest="20" HeightRequest="20" />
+                        <Button Grid.Column="2" Text="+  Registrar" Style="{StaticResource BotonPrimario}"
+                                FontSize="14" HeightRequest="44" Padding="16,0" VerticalOptions="Center"
+                                Command="{Binding RegistrarCommand}" IsVisible="{Binding PuedeRegistrar}" />
+                    </Grid>
+                    <controls:AvisoError Mensaje="{Binding Error}" Comando="{Binding ReintentarCommand}" />
+
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding DelDia}"
+                                         IsVisible="{Binding VerSemana, Converter={StaticResource Negar}}">
+                        <BindableLayout.EmptyView>
+                            <controls:EstadoVacio Icono="{StaticResource IconoCalendario}" Titulo="Día libre"
+                                                  Mensaje="No hay servicios programados para este día." />
+                        </BindableLayout.EmptyView>
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:ServicioItem">
+                                <controls:TarjetaServicio Comando="{Binding AbrirServicioCommand, Source={RelativeSource AncestorType={x:Type vm:CalendarioViewModel}}, x:DataType=vm:CalendarioViewModel}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentView>

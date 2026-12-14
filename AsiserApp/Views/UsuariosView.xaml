@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AsiserApp.ViewModels"
+             xmlns:models="clr-namespace:AsiserApp.Models"
+             xmlns:shared="clr-namespace:AsiserApp.Shared.Usuarios;assembly=AsiserApp.Shared"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             x:Class="AsiserApp.Views.UsuariosView"
+             x:DataType="vm:UsuariosViewModel">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*">
+        <controls:Encabezado Titulo="Usuarios" Subtitulo="Personas, roles y permisos">
+            <controls:Encabezado.Extra>
+                <VerticalStackLayout Spacing="{StaticResource Espacio12}">
+                <controls:PestanasDirectorio EnClientes="False" ComandoClientes="{Binding VerClientesCommand}" />
+                <Border BackgroundColor="{StaticResource Surface}" StrokeThickness="0"
+                        StrokeShape="RoundRectangle 14" Padding="14,0" HeightRequest="48">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Espacio8}">
+                        <Path Data="{StaticResource IconoBuscar}" Fill="{StaticResource Gray500}" Aspect="Uniform"
+                              WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+                        <Entry Grid.Column="1" Text="{Binding Buscar, Mode=TwoWay}" Style="{StaticResource EntradaCampo}"
+                               Placeholder="Buscar nombre, cédula, cargo, sede…" PlaceholderColor="{StaticResource Gray500}"
+                               ReturnType="Search" ReturnCommand="{Binding BuscarUsuariosCommand}"
+                               SemanticProperties.Description="Buscar por nombre, cédula, cargo, área, sede o ciudad" />
+                        <Label Grid.Column="2" Text="Limpiar" Style="{StaticResource EnlaceTexto}" FontSize="13"
+                               VerticalOptions="Center" Padding="8,12"
+                               IsVisible="{Binding Buscar, Converter={StaticResource TieneTexto}}">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding LimpiarBusquedaCommand}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </Grid>
+                </Border>
+                </VerticalStackLayout>
+            </controls:Encabezado.Extra>
+        </controls:Encabezado>
+
+        <!-- Filtro por rol -->
+        <ScrollView Grid.Row="1" Orientation="Horizontal" HorizontalScrollBarVisibility="Never" Padding="16,12,16,4">
+            <HorizontalStackLayout Spacing="{StaticResource Espacio8}" BindableLayout.ItemsSource="{Binding Filtros}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:FiltroUsuario">
+                        <controls:ChipFiltro Texto="{Binding Texto}" Seleccionado="{Binding Seleccionado}"
+                                             Comando="{Binding FiltrarCommand, Source={RelativeSource AncestorType={x:Type vm:UsuariosViewModel}}, x:DataType=vm:UsuariosViewModel}"
+                                             Parametro="{Binding .}" />
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <VerticalStackLayout Grid.Row="2" Padding="16,4,16,4" Spacing="{StaticResource Espacio8}">
+            <controls:AvisoError Mensaje="{Binding Error}" Comando="{Binding ReintentarCommand}" />
+
+            <!-- Total y acceso a los demás filtros -->
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="{StaticResource Espacio12}">
+                <Label Text="{Binding TotalTexto}" Style="{StaticResource TextoAyuda}" VerticalOptions="Center" />
+                <Label Grid.Column="1" Text="Limpiar filtros" Style="{StaticResource EnlaceTexto}" FontSize="13"
+                       TextColor="{StaticResource WarningText}" VerticalOptions="Center" Padding="4,10"
+                       IsVisible="{Binding HayFiltros}">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding LimpiarFiltrosCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
+                <Label Grid.Column="2" Text="{Binding TextoBotonFiltros}" Style="{StaticResource EnlaceTexto}" FontSize="13"
+                       VerticalOptions="Center" Padding="4,10">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding AlternarFiltrosCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
+            </Grid>
+
+            <!-- Filtros por datos del usuario -->
+            <Border Style="{StaticResource TarjetaSuave}" IsVisible="{Binding MostrarFiltros}">
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="{StaticResource Espacio12}">
+                    <controls:CampoSeleccion Etiqueta="Estado" Items="{Binding Estados}" Seleccionado="{Binding Estado, Mode=TwoWay}" />
+                    <controls:CampoSeleccion Grid.Column="1" Etiqueta="Experticia" Items="{Binding Experticias}" Seleccionado="{Binding ExperticiaElegida, Mode=TwoWay}" />
+                    <controls:CampoSeleccion Grid.Row="1" Etiqueta="Sede" Items="{Binding Sedes}" Seleccionado="{Binding Sede, Mode=TwoWay}" />
+                    <controls:CampoSeleccion Grid.Row="1" Grid.Column="1" Etiqueta="Ciudad donde vive" Items="{Binding Ciudades}" Seleccionado="{Binding Ciudad, Mode=TwoWay}" />
+                    <controls:CampoSeleccion Grid.Row="2" Etiqueta="Área" Items="{Binding Areas}" Seleccionado="{Binding Area, Mode=TwoWay}" />
+                    <controls:CampoSeleccion Grid.Row="2" Grid.Column="1" Etiqueta="Cargo" Items="{Binding Cargos}" Seleccionado="{Binding Cargo, Mode=TwoWay}" />
+                </Grid>
+            </Border>
+        </VerticalStackLayout>
+
+        <RefreshView Grid.Row="3" Margin="16,4,16,0" Command="{Binding RefrescarCommand}" IsRefreshing="{Binding Refrescando, Mode=TwoWay}"
+                     RefreshColor="{StaticResource Primary}">
+            <CollectionView ItemsSource="{Binding Items}">
+                <CollectionView.EmptyView>
+                    <controls:EstadoVacio Icono="{StaticResource IconoGrupo}" Titulo="Sin resultados"
+                                          Mensaje="No encontramos usuarios con esa búsqueda o esos filtros." />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="shared:UsuarioDetalle">
+                        <!-- El margen va en un contenedor: la raíz de la plantilla no lo respeta en Windows. -->
+                        <Grid Padding="0,0,0,10">
+                            <Border Style="{StaticResource TarjetaFila}" Padding="12" Margin="0" StrokeThickness="0">
+                                <Border.Shadow>
+                                    <Shadow Brush="{StaticResource PrimaryDeep}" Offset="0,3" Radius="10" Opacity="0.07" />
+                                </Border.Shadow>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding AbrirCommand, Source={RelativeSource AncestorType={x:Type vm:UsuariosViewModel}}, x:DataType=vm:UsuariosViewModel}"
+                                                          CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Espacio12}">
+                                    <controls:Avatar Nombre="{Binding Nombres}" Tamano="46" />
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                        <Label Text="{Binding Nombres}" Style="{StaticResource EtiquetaCampo}" FontSize="16" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding Linea}" Style="{StaticResource TextoAyuda}" LineBreakMode="TailTruncation" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="2" VerticalOptions="Center" Spacing="{StaticResource Espacio4}">
+                                        <Border BackgroundColor="{StaticResource PrimarySoft}" StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                                                Padding="10,3" HorizontalOptions="End">
+                                            <Label Text="{Binding RolTexto}" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource PrimaryDark}" />
+                                        </Border>
+                                        <Border BackgroundColor="{StaticResource SuccessSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                                                Padding="10,3" HorizontalOptions="End" IsVisible="{Binding ExperticiaTexto, Converter={StaticResource TieneTexto}}">
+                                            <Label Text="{Binding ExperticiaTexto}" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource SuccessText}" />
+                                        </Border>
+                                        <Border BackgroundColor="{StaticResource ErrorSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                                                Padding="10,3" HorizontalOptions="End" IsVisible="{Binding Activo, Converter={StaticResource Negar}}">
+                                            <Label Text="Inactivo" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource Error}" />
+                                        </Border>
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="72" Color="Transparent" />
+                </CollectionView.Footer>
+            </CollectionView>
+        </RefreshView>
+
+        <ActivityIndicator Grid.Row="3" IsRunning="{Binding CargandoSinRefrescar}" IsVisible="{Binding CargandoSinRefrescar}" Color="{StaticResource Primary}"
+                           WidthRequest="28" HeightRequest="28" VerticalOptions="Start" Margin="0,16,0,0" InputTransparent="True" />
+
+        <Button Grid.Row="3" Text="+  Nuevo usuario" Style="{StaticResource BotonPrimario}"
+                Padding="24,0" Margin="16,12" HorizontalOptions="End" VerticalOptions="End"
+                Command="{Binding NuevoCommand}" />
+    </Grid>
+</ContentView>

@@ -1,0 +1,73 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- Bandeja de avisos del usuario; al tocar uno se abre el servicio. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AsiserApp.ViewModels"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             x:Class="AsiserApp.Views.AvisosPage"
+             x:DataType="vm:AvisosViewModel"
+             Style="{StaticResource PaginaBase}"
+             Title="Avisos">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        <controls:Encabezado Titulo="Avisos" Subtitulo="Programación, cambios y aprobaciones"
+                             MostrarAtras="True" ComandoAtras="{Binding VolverCommand}" />
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Padding="16,12,16,4">
+            <controls:AvisoError Mensaje="{Binding Error}" Comando="{Binding CargarCommand}" />
+            <Label Grid.Column="1" Text="Marcar todos como leídos" Style="{StaticResource EnlaceTexto}" Padding="8,12"
+                   IsVisible="{Binding HayPendientes}">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding MarcarTodosCommand}" />
+                </Label.GestureRecognizers>
+            </Label>
+        </Grid>
+
+        <RefreshView Grid.Row="2" Margin="16,4,16,0" Command="{Binding RefrescarCommand}" IsRefreshing="{Binding Refrescando, Mode=TwoWay}"
+                     RefreshColor="{StaticResource Primary}">
+            <CollectionView ItemsSource="{Binding Items}">
+                <CollectionView.EmptyView>
+                    <controls:EstadoVacio Icono="{StaticResource IconoCampana}" Titulo="Sin avisos"
+                                          Mensaje="Aquí verás cuando te programen un servicio o cambie algo." />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:AvisoItem">
+                        <Grid Padding="0,0,0,10">
+                            <Border Style="{StaticResource TarjetaFila}" Padding="14" Margin="0" StrokeThickness="0">
+                                <Border.Shadow>
+                                    <Shadow Brush="{StaticResource PrimaryDeep}" Offset="0,3" Radius="10" Opacity="0.07" />
+                                </Border.Shadow>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding AbrirCommand, Source={RelativeSource AncestorType={x:Type vm:AvisosViewModel}}, x:DataType=vm:AvisosViewModel}"
+                                                          CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Espacio12}">
+                                    <!-- Color e ícono según el tipo de aviso -->
+                                    <Border WidthRequest="44" HeightRequest="44" StrokeThickness="0" StrokeShape="RoundRectangle 22"
+                                            BackgroundColor="{Binding Estilo.ColorFondo}" VerticalOptions="Start">
+                                        <Path Data="{Binding Estilo.Geometria}" Fill="{Binding Estilo.BrochaIcono}" Aspect="Uniform"
+                                              WidthRequest="20" HeightRequest="20" HorizontalOptions="Center" VerticalOptions="Center" />
+                                    </Border>
+                                    <VerticalStackLayout Grid.Column="1" Spacing="3">
+                                        <Label Text="{Binding Titulo}" Style="{StaticResource EtiquetaCampo}" FontSize="15" />
+                                        <Label Text="{Binding Mensaje}" Style="{StaticResource TextoCuerpo}" FontSize="14" TextColor="{StaticResource TextSecondary}" />
+                                        <Label Text="{Binding Fecha}" Style="{StaticResource TextoAyuda}" FontSize="12" />
+                                    </VerticalStackLayout>
+                                    <Border Grid.Column="2" IsVisible="{Binding SinLeer}" BackgroundColor="{StaticResource Primary}" StrokeThickness="0"
+                                            StrokeShape="RoundRectangle 9" Padding="8,2" VerticalOptions="Start">
+                                        <Label Text="Nuevo" FontFamily="OpenSansSemibold" FontSize="11" TextColor="{StaticResource White}" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+        <ActivityIndicator Grid.Row="2" IsRunning="{Binding CargandoSinRefrescar}" IsVisible="{Binding CargandoSinRefrescar}" Color="{StaticResource Primary}"
+                           WidthRequest="28" HeightRequest="28" VerticalOptions="Start" Margin="0,16,0,0" InputTransparent="True" />
+        <!-- Loader global: cubre la página y bloquea toques mientras se guarda -->
+        <controls:CapaCarga Grid.RowSpan="10" Grid.ColumnSpan="10" />
+    </Grid>
+</ContentPage>

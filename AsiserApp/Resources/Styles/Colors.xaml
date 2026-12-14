@@ -1,0 +1,111 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<?xaml-comp compile="true" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Nota: para Android ver también Platforms\Android\Resources\values\colors.xml -->
+
+    <!-- Marca Aliadas Cargo (azul tomado del logo) -->
+    <Color x:Key="Primary">#008FC7</Color>
+    <Color x:Key="PrimaryDark">#006A94</Color>
+    <Color x:Key="PrimaryDeep">#004E6E</Color>
+    <Color x:Key="PrimaryLight">#3DB4E3</Color>
+    <Color x:Key="PrimarySoft">#E3F4FB</Color>
+    <Color x:Key="PrimaryDarkText">#FFFFFF</Color>
+    <Color x:Key="Secondary">#E3F4FB</Color>
+    <Color x:Key="SecondaryDarkText">#3DB4E3</Color>
+    <Color x:Key="Tertiary">#004E6E</Color>
+
+    <!-- Superficies y texto -->
+    <Color x:Key="Background">#F2F6FA</Color>
+    <Color x:Key="Surface">#FFFFFF</Color>
+    <Color x:Key="TextPrimary">#111827</Color>
+    <Color x:Key="TextSecondary">#5B6575</Color>
+    <Color x:Key="Border">#DCE5ED</Color>
+
+    <!-- Estados -->
+    <Color x:Key="Success">#1E9E5A</Color>
+    <Color x:Key="Warning">#C98A00</Color>
+    <Color x:Key="Error">#D32F2F</Color>
+    <Color x:Key="ErrorSoft">#FDECEC</Color>
+    <Color x:Key="Info">#008FC7</Color>
+
+    <!-- Fondos y textos suaves de las etiquetas de estado -->
+    <Color x:Key="SuccessSoft">#E2F5EA</Color>
+    <Color x:Key="SuccessText">#126B3C</Color>
+    <Color x:Key="WarningSoft">#FCF1D8</Color>
+    <Color x:Key="WarningText">#7A5400</Color>
+    <Color x:Key="NeutralSoft">#E9EEF3</Color>
+    <Color x:Key="NeutralText">#465162</Color>
+
+    <!-- Etapas del servicio: un color fuerte distinto por etapa (relleno con texto blanco)
+         y su versión suave (fondo de etiqueta con texto oscuro). Todos con contraste AA sobre blanco. -->
+    <Color x:Key="EstadoPlaneado">#64748B</Color>
+    <Color x:Key="EstadoPlaneadoSuave">#EEF1F5</Color>
+    <Color x:Key="EstadoPlaneadoTexto">#3F4A5A</Color>
+    <Color x:Key="EstadoAsignado">#0077A8</Color>
+    <Color x:Key="EstadoAsignadoSuave">#E1F2FA</Color>
+    <Color x:Key="EstadoAsignadoTexto">#005A80</Color>
+    <Color x:Key="EstadoEnCurso">#B45309</Color>
+    <Color x:Key="EstadoEnCursoSuave">#FDF0DC</Color>
+    <Color x:Key="EstadoEnCursoTexto">#8A3F06</Color>
+    <Color x:Key="EstadoCerrado">#6D28D9</Color>
+    <Color x:Key="EstadoCerradoSuave">#F0E9FD</Color>
+    <Color x:Key="EstadoCerradoTexto">#5420A8</Color>
+    <Color x:Key="EstadoAprobado">#15803D</Color>
+    <Color x:Key="EstadoAprobadoSuave">#E2F5EA</Color>
+    <Color x:Key="EstadoAprobadoTexto">#126B3C</Color>
+    <Color x:Key="EstadoFallido">#BE185D</Color>
+    <Color x:Key="EstadoFallidoSuave">#FCE7F1</Color>
+    <Color x:Key="EstadoFallidoTexto">#97134A</Color>
+    <Color x:Key="EstadoCancelado">#B91C1C</Color>
+    <Color x:Key="EstadoCanceladoSuave">#FDECEC</Color>
+    <Color x:Key="EstadoCanceladoTexto">#991B1B</Color>
+
+    <!-- Blancos translúcidos para usar sobre el encabezado -->
+    <Color x:Key="BlancoVelo">#26FFFFFF</Color>
+    <Color x:Key="BlancoTexto">#D9FFFFFF</Color>
+
+    <Color x:Key="White">White</Color>
+    <Color x:Key="Black">Black</Color>
+    <Color x:Key="Magenta">#D600AA</Color>
+    <Color x:Key="MidnightBlue">#0B2A3A</Color>
+    <Color x:Key="OffBlack">#1f1f1f</Color>
+
+    <Color x:Key="Gray100">#E1E1E1</Color>
+    <Color x:Key="Gray200">#C8C8C8</Color>
+    <Color x:Key="Gray300">#ACACAC</Color>
+    <Color x:Key="Gray400">#919191</Color>
+    <Color x:Key="Gray500">#6E6E6E</Color>
+    <Color x:Key="Gray600">#404040</Color>
+    <Color x:Key="Gray900">#212121</Color>
+    <Color x:Key="Gray950">#141414</Color>
+
+    <SolidColorBrush x:Key="PrimaryBrush" Color="{StaticResource Primary}"/>
+    <SolidColorBrush x:Key="SecondaryBrush" Color="{StaticResource Secondary}"/>
+    <SolidColorBrush x:Key="TertiaryBrush" Color="{StaticResource Tertiary}"/>
+    <SolidColorBrush x:Key="WhiteBrush" Color="{StaticResource White}"/>
+    <SolidColorBrush x:Key="BlackBrush" Color="{StaticResource Black}"/>
+
+    <SolidColorBrush x:Key="Gray100Brush" Color="{StaticResource Gray100}"/>
+    <SolidColorBrush x:Key="Gray200Brush" Color="{StaticResource Gray200}"/>
+    <SolidColorBrush x:Key="Gray300Brush" Color="{StaticResource Gray300}"/>
+    <SolidColorBrush x:Key="Gray400Brush" Color="{StaticResource Gray400}"/>
+    <SolidColorBrush x:Key="Gray500Brush" Color="{StaticResource Gray500}"/>
+    <SolidColorBrush x:Key="Gray600Brush" Color="{StaticResource Gray600}"/>
+    <SolidColorBrush x:Key="Gray900Brush" Color="{StaticResource Gray900}"/>
+    <SolidColorBrush x:Key="Gray950Brush" Color="{StaticResource Gray950}"/>
+
+    <LinearGradientBrush x:Key="GradienteMarca" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="{StaticResource PrimaryLight}" Offset="0" />
+        <GradientStop Color="{StaticResource Primary}" Offset="0.5" />
+        <GradientStop Color="{StaticResource PrimaryDark}" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="GradienteEncabezado" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="{StaticResource PrimaryDeep}" Offset="0" />
+        <GradientStop Color="{StaticResource PrimaryDark}" Offset="0.6" />
+        <GradientStop Color="{StaticResource Primary}" Offset="1" />
+    </LinearGradientBrush>
+</ResourceDictionary>

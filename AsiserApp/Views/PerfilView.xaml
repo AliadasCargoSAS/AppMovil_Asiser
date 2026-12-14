@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AsiserApp.ViewModels"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             x:Class="AsiserApp.Views.PerfilView"
+             x:DataType="vm:PerfilViewModel">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <controls:Encabezado Titulo="Perfil" Subtitulo="Tu cuenta en Aliadas Cargo">
+            <controls:Encabezado.Extra>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Espacio16}">
+                    <Border StrokeThickness="3" Stroke="{StaticResource White}" StrokeShape="RoundRectangle 36"
+                            WidthRequest="72" HeightRequest="72">
+                        <controls:Avatar Nombre="{Binding Nombres}" Tamano="66" />
+                    </Border>
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="{StaticResource Espacio4}">
+                        <Label Text="{Binding Nombres}" Style="{StaticResource TextoSubtitulo}" TextColor="{StaticResource White}" />
+                        <Border BackgroundColor="{StaticResource BlancoVelo}" StrokeThickness="0" StrokeShape="RoundRectangle 12"
+                                Padding="10,3" HorizontalOptions="Start">
+                            <Label Text="{Binding Rol}" FontFamily="OpenSansSemibold" FontSize="13" TextColor="{StaticResource White}" />
+                        </Border>
+                    </VerticalStackLayout>
+                </Grid>
+            </controls:Encabezado.Extra>
+        </controls:Encabezado>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16,20" Spacing="{StaticResource Espacio12}">
+                <Border Style="{StaticResource TarjetaSuave}">
+                    <VerticalStackLayout Spacing="{StaticResource Espacio12}">
+                        <controls:TituloSeccion Titulo="Cuenta" />
+                        <controls:DatoFila Icono="{StaticResource IconoCedula}" Titulo="Identificación" Valor="{Binding Cedula}" />
+                        <controls:DatoFila Icono="{StaticResource IconoEscudo}" Titulo="Rol" Valor="{Binding Rol}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Control y superadministrador -->
+                <Border Style="{StaticResource TarjetaSuave}" IsVisible="{Binding TieneHerramientas}">
+                    <VerticalStackLayout Spacing="{StaticResource Espacio12}">
+                        <controls:TituloSeccion Titulo="Control" />
+                        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding PuedeConfigurarRecargos}" MinimumHeightRequest="48"
+                              SemanticProperties.Description="Abrir reglas de recargo">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding AbrirReglasCommand}" />
+                            </Grid.GestureRecognizers>
+                            <controls:DatoFila Icono="{StaticResource IconoRecargo}" Titulo="Reglas de recargo" Valor="Valores y horarios de nocturno, dominical, festivo y extra" />
+                            <Label Grid.Column="1" Text="›" FontSize="26" TextColor="{StaticResource Primary}" VerticalOptions="Center" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding PuedeDescargarInformes}" MinimumHeightRequest="48"
+                              SemanticProperties.Description="Abrir informes">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding AbrirInformesCommand}" />
+                            </Grid.GestureRecognizers>
+                            <controls:DatoFila Icono="{StaticResource IconoDocumento}" Titulo="Informes en Excel" Valor="Servicios y recargos para nómina" />
+                            <Label Grid.Column="1" Text="›" FontSize="26" TextColor="{StaticResource Primary}" VerticalOptions="Center" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding PuedeVerRecargosCompletos}" MinimumHeightRequest="48"
+                              SemanticProperties.Description="Abrir recargos completos">
+                            <Grid.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding AbrirRecargosCompletosCommand}" />
+                            </Grid.GestureRecognizers>
+                            <controls:DatoFila Icono="{StaticResource IconoRecargo}" Titulo="Recargos completos" Valor="Cada recargo y taxi por persona, con Excel" />
+                            <Label Grid.Column="1" Text="›" FontSize="26" TextColor="{StaticResource Primary}" VerticalOptions="Center" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource TarjetaSuave}">
+                    <VerticalStackLayout Spacing="{StaticResource Espacio12}">
+                        <controls:TituloSeccion Titulo="Tus permisos" />
+                        <VerticalStackLayout Spacing="{StaticResource Espacio8}" BindableLayout.ItemsSource="{Binding Permisos}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Espacio12}">
+                                        <Border WidthRequest="22" HeightRequest="22" StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                                                BackgroundColor="{StaticResource SuccessSoft}" VerticalOptions="Start">
+                                            <Path Data="{StaticResource IconoCheck}" Fill="{StaticResource SuccessText}" Aspect="Uniform"
+                                                  WidthRequest="12" HeightRequest="12" HorizontalOptions="Center" VerticalOptions="Center" />
+                                        </Border>
+                                        <Label Grid.Column="1" Text="{Binding .}" Style="{StaticResource TextoCuerpo}" FontSize="15" VerticalOptions="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Button Grid.Row="2" Text="Cerrar sesión" Style="{StaticResource BotonPeligro}"
+                Margin="16,8,16,12" Command="{Binding CerrarSesionCommand}" />
+    </Grid>
+</ContentView>

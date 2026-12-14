@@ -1,0 +1,28 @@
+@host = http://localhost:5054
+
+### Registro
+POST {{host}}/api/v1/auth/registro
+Content-Type: application/json
+
+{
+  "nombres": "Usuario de Prueba",
+  "cedula": "1234567890",
+  "clave": "prueba123"
+}
+
+### Login
+# @name login
+POST {{host}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "cedula": "1234567890",
+  "clave": "prueba123"
+}
+
+### Usuario actual (usa el token del login)
+GET {{host}}/api/v1/auth/yo
+Authorization: Bearer {{login.response.body.token}}
+
+### Health
+GET {{host}}/health

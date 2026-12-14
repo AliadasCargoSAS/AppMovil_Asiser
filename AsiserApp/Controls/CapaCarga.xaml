@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Loader global: cubre toda la pantalla y bloquea los toques mientras se guarda algo.
+     Va como última capa de cada página; se muestra y oculta solo según EstadoCarga. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:servicios="clr-namespace:AsiserApp.Services"
+             x:Class="AsiserApp.Controls.CapaCarga"
+             x:DataType="servicios:EstadoCarga"
+             IsVisible="False"
+             ZIndex="100">
+    <!-- El fondo con color es lo que atrapa los toques; el gesto vacío los absorbe en todas las plataformas. -->
+    <Grid BackgroundColor="#990B2A3A">
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer />
+        </Grid.GestureRecognizers>
+
+        <Border x:Name="Tarjeta"
+                BackgroundColor="{StaticResource Surface}"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 24"
+                Padding="28,24"
+                MinimumWidthRequest="220"
+                HorizontalOptions="Center" VerticalOptions="Center">
+            <Border.Shadow>
+                <Shadow Brush="{StaticResource PrimaryDeep}" Offset="0,10" Radius="30" Opacity="0.35" />
+            </Border.Shadow>
+            <VerticalStackLayout Spacing="{StaticResource Espacio16}">
+                <!-- Logo de la empresa con el indicador girando alrededor -->
+                <Grid WidthRequest="72" HeightRequest="72" HorizontalOptions="Center">
+                    <Ellipse Fill="{StaticResource PrimarySoft}" WidthRequest="60" HeightRequest="60"
+                             HorizontalOptions="Center" VerticalOptions="Center" />
+                    <Image Source="logo_simbolo.png" WidthRequest="32" HeightRequest="32"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                    <ActivityIndicator IsRunning="{Binding Visible}" Color="{StaticResource Primary}"
+                                       WidthRequest="72" HeightRequest="72" />
+                </Grid>
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{Binding Mensaje}" Style="{StaticResource EtiquetaCampo}" FontSize="16"
+                           HorizontalTextAlignment="Center" TextColor="{StaticResource TextPrimary}" />
+                    <Label Text="Un momento, por favor" Style="{StaticResource TextoAyuda}" HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </Border>
+    </Grid>
+</ContentView>

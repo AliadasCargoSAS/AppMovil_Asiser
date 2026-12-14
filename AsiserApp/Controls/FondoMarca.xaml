@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Fondo decorativo: cuadros redondeados de la marca que flotan suavemente. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="AsiserApp.Controls.FondoMarca"
+             InputTransparent="True"
+             IsClippedToBounds="True">
+    <Grid>
+        <Border x:Name="Figura1"
+                WidthRequest="260" HeightRequest="260"
+                HorizontalOptions="End" VerticalOptions="Start"
+                Margin="0,-90,-110,0"
+                Rotation="18"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 56"
+                Background="{StaticResource GradienteMarca}"
+                Opacity="0.95" />
+
+        <Border x:Name="Figura2"
+                WidthRequest="120" HeightRequest="120"
+                HorizontalOptions="End" VerticalOptions="Start"
+                Margin="0,150,-30,0"
+                Rotation="-12"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 28"
+                BackgroundColor="{StaticResource PrimaryLight}"
+                Opacity="0.25" />
+
+        <Border x:Name="Figura3"
+                WidthRequest="220" HeightRequest="220"
+                HorizontalOptions="Start" VerticalOptions="End"
+                Margin="-120,0,0,-70"
+                Rotation="-20"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 48"
+                BackgroundColor="{StaticResource Primary}"
+                Opacity="0.12" />
+
+        <Border x:Name="Figura4"
+                WidthRequest="70" HeightRequest="70"
+                HorizontalOptions="Start" VerticalOptions="Start"
+                Margin="-20,120,0,0"
+                Rotation="25"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 18"
+                BackgroundColor="{StaticResource Primary}"
+                Opacity="0.1" />
+    </Grid>
+</ContentView>

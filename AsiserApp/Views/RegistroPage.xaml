@@ -1,0 +1,168 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AsiserApp.ViewModels"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             xmlns:anim="clr-namespace:AsiserApp.Comportamientos"
+             xmlns:conv="clr-namespace:AsiserApp.Converters"
+             x:Class="AsiserApp.Views.RegistroPage"
+             x:DataType="vm:RegistroViewModel"
+             Style="{StaticResource PaginaBase}"
+             Title="Crear cuenta">
+
+    <ContentPage.Resources>
+        <conv:TextoNoVacioConverter x:Key="TextoNoVacio" />
+    </ContentPage.Resources>
+
+    <Grid>
+        <controls:FondoMarca />
+
+        <ScrollView>
+            <VerticalStackLayout Padding="24,24,24,32" Spacing="{StaticResource Espacio24}">
+
+                <!-- Botón atrás -->
+                <Border WidthRequest="48" HeightRequest="48"
+                        HorizontalOptions="Start"
+                        BackgroundColor="{StaticResource Surface}"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 24"
+                        SemanticProperties.Description="Volver al inicio de sesión">
+                    <Border.Shadow>
+                        <Shadow Brush="{StaticResource PrimaryDeep}" Offset="0,4" Radius="12" Opacity="0.12" />
+                    </Border.Shadow>
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding VolverCommand}" />
+                    </Border.GestureRecognizers>
+                    <Path Data="{StaticResource IconoAtras}" Fill="{StaticResource TextPrimary}"
+                          Aspect="Uniform" WidthRequest="20" HeightRequest="20"
+                          HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+
+                <Border Style="{StaticResource Tarjeta}" MaximumWidthRequest="460">
+                    <Border.Behaviors>
+                        <anim:AnimarEntrada Desplazamiento="60" Duracion="650" />
+                        <anim:SacudirAlCambiar Disparador="{Binding ErrorGeneral}" />
+                    </Border.Behaviors>
+
+                    <VerticalStackLayout Spacing="{StaticResource Espacio16}">
+                        <Image Source="logo_simbolo.png"
+                               WidthRequest="56" HeightRequest="57"
+                               HorizontalOptions="Start"
+                               SemanticProperties.Description="Símbolo de Aliadas Cargo">
+                            <Image.Behaviors>
+                                <anim:AnimarEntrada Retraso="150" Desplazamiento="16" />
+                            </Image.Behaviors>
+                        </Image>
+
+                        <VerticalStackLayout Spacing="{StaticResource Espacio4}">
+                            <VerticalStackLayout.Behaviors>
+                                <anim:AnimarEntrada Retraso="220" />
+                            </VerticalStackLayout.Behaviors>
+                            <Label Text="Crea tu cuenta" Style="{StaticResource TextoTitulo}" />
+                            <Label Text="Regístrate con tus datos para empezar." Style="{StaticResource TextoCuerpo}" />
+                        </VerticalStackLayout>
+
+                        <Border BackgroundColor="{StaticResource ErrorSoft}"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="12"
+                                IsVisible="{Binding ErrorGeneral, Converter={StaticResource TextoNoVacio}}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Espacio12}">
+                                <Path Data="{StaticResource IconoAlerta}" Fill="{StaticResource Error}"
+                                      Aspect="Uniform" WidthRequest="20" HeightRequest="20" VerticalOptions="Start" />
+                                <Label Grid.Column="1" Text="{Binding ErrorGeneral}"
+                                       Style="{StaticResource TextoAyuda}" FontSize="14"
+                                       TextColor="{StaticResource Error}" />
+                            </Grid>
+                        </Border>
+
+                        <controls:CampoTexto Etiqueta="Nombres"
+                                             Placeholder="Tus nombres y apellidos"
+                                             Icono="{StaticResource IconoPersona}"
+                                             Texto="{Binding Nombres}"
+                                             Error="{Binding ErrorNombres}"
+                                             Teclado="Text"
+                                             LongitudMaxima="100">
+                            <controls:CampoTexto.Behaviors>
+                                <anim:AnimarEntrada Retraso="290" />
+                            </controls:CampoTexto.Behaviors>
+                        </controls:CampoTexto>
+
+                        <controls:CampoTexto Etiqueta="Cédula"
+                                             Placeholder="Tu número de cédula"
+                                             Icono="{StaticResource IconoCedula}"
+                                             Texto="{Binding Cedula}"
+                                             Error="{Binding ErrorCedula}"
+                                             Teclado="Numeric"
+                                             LongitudMaxima="10">
+                            <controls:CampoTexto.Behaviors>
+                                <anim:AnimarEntrada Retraso="360" />
+                            </controls:CampoTexto.Behaviors>
+                        </controls:CampoTexto>
+
+                        <controls:CampoTexto Etiqueta="Clave"
+                                             Placeholder="Mínimo 6 caracteres"
+                                             Icono="{StaticResource IconoCandado}"
+                                             Texto="{Binding Clave}"
+                                             Error="{Binding ErrorClave}"
+                                             EsClave="True"
+                                             LongitudMaxima="64">
+                            <controls:CampoTexto.Behaviors>
+                                <anim:AnimarEntrada Retraso="430" />
+                            </controls:CampoTexto.Behaviors>
+                        </controls:CampoTexto>
+
+                        <controls:CampoTexto Etiqueta="Confirmar clave"
+                                             Placeholder="Escribe la clave otra vez"
+                                             Icono="{StaticResource IconoCandado}"
+                                             Texto="{Binding ConfirmarClave}"
+                                             Error="{Binding ErrorConfirmarClave}"
+                                             EsClave="True"
+                                             LongitudMaxima="64"
+                                             TipoRetorno="Done"
+                                             ComandoRetorno="{Binding RegistrarCommand}">
+                            <controls:CampoTexto.Behaviors>
+                                <anim:AnimarEntrada Retraso="500" />
+                            </controls:CampoTexto.Behaviors>
+                        </controls:CampoTexto>
+
+                        <Grid Margin="0,8,0,0">
+                            <Grid.Behaviors>
+                                <anim:AnimarEntrada Retraso="570" />
+                            </Grid.Behaviors>
+                            <Button Text="Crear cuenta"
+                                    Style="{StaticResource BotonPrimario}"
+                                    Command="{Binding RegistrarCommand}"
+                                    IsEnabled="{Binding IsNotBusy}">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding IsBusy}" Value="True">
+                                        <Setter Property="Text" Value="" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
+                            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}"
+                                               Color="{StaticResource White}"
+                                               WidthRequest="26" HeightRequest="26"
+                                               InputTransparent="True" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <HorizontalStackLayout HorizontalOptions="Center" Spacing="6">
+                    <HorizontalStackLayout.Behaviors>
+                        <anim:AnimarEntrada Retraso="650" />
+                    </HorizontalStackLayout.Behaviors>
+                    <Label Text="¿Ya tienes cuenta?" Style="{StaticResource TextoCuerpo}" FontSize="15" VerticalOptions="Center" />
+                    <Label Text="Inicia sesión" Style="{StaticResource EnlaceTexto}" VerticalOptions="Center"
+                           Padding="0,12" SemanticProperties.Description="Volver al inicio de sesión">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding VolverCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+        <!-- Loader global: cubre la página y bloquea toques mientras se guarda -->
+        <controls:CapaCarga Grid.RowSpan="10" Grid.ColumnSpan="10" />
+    </Grid>
+</ContentPage>

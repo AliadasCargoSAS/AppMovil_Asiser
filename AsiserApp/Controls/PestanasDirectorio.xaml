@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Pestañas sobre el encabezado de marca para cambiar entre dos módulos (Usuarios y Clientes, Servicios y Recargos). -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             x:Class="AsiserApp.Controls.PestanasDirectorio"
+             x:Name="Root"
+             x:DataType="controls:PestanasDirectorio">
+    <Border BackgroundColor="{StaticResource BlancoVelo}" StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="4" HeightRequest="44">
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+            <Border x:Name="FondoUsuarios" StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                    SemanticProperties.Description="{Binding TextoUsuarios, Source={x:Reference Root}}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ComandoUsuarios, Source={x:Reference Root}}" />
+                </Border.GestureRecognizers>
+                <Label x:Name="EtiquetaUsuarios" Text="{Binding TextoUsuarios, Source={x:Reference Root}}" FontFamily="OpenSansSemibold" FontSize="14"
+                       HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+            <Border x:Name="FondoClientes" Grid.Column="1" StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                    SemanticProperties.Description="{Binding TextoClientes, Source={x:Reference Root}}">
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding ComandoClientes, Source={x:Reference Root}}" />
+                </Border.GestureRecognizers>
+                <Label x:Name="EtiquetaClientes" Text="{Binding TextoClientes, Source={x:Reference Root}}" FontFamily="OpenSansSemibold" FontSize="14"
+                       HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+        </Grid>
+    </Border>
+</ContentView>

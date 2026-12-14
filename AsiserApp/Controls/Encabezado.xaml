@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Encabezado de marca de cada pantalla: botón atrás opcional y espacio para contenido propio debajo del título. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             x:Class="AsiserApp.Controls.Encabezado"
+             x:Name="Root"
+             x:DataType="controls:Encabezado">
+    <Border Background="{StaticResource GradienteEncabezado}"
+            StrokeThickness="0"
+            StrokeShape="RoundRectangle 0,0,28,28">
+        <Grid>
+            <!-- Círculos decorativos recortados por el borde -->
+            <Ellipse Fill="{StaticResource BlancoVelo}" Opacity="0.45" WidthRequest="190" HeightRequest="190"
+                     HorizontalOptions="End" VerticalOptions="Start" Margin="0,-90,-60,0" InputTransparent="True" />
+            <Ellipse Fill="{StaticResource BlancoVelo}" Opacity="0.3" WidthRequest="110" HeightRequest="110"
+                     HorizontalOptions="End" VerticalOptions="Start" Margin="0,30,70,0" InputTransparent="True" />
+
+            <VerticalStackLayout Padding="20,40,20,20" Spacing="{StaticResource Espacio16}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Espacio4}">
+                    <Grid WidthRequest="48" HeightRequest="48" Margin="-12,0,0,0"
+                          IsVisible="{Binding MostrarAtras, Source={x:Reference Root}}"
+                          SemanticProperties.Description="Volver">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding ComandoAtras, Source={x:Reference Root}}" />
+                        </Grid.GestureRecognizers>
+                        <Path Data="{StaticResource IconoAtras}" Fill="{StaticResource White}"
+                              Aspect="Uniform" WidthRequest="22" HeightRequest="22"
+                              HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Grid>
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                        <Label Text="{Binding Titulo, Source={x:Reference Root}}"
+                               Style="{StaticResource TextoTitulo}" FontSize="24" TextColor="{StaticResource White}" />
+                        <Label Text="{Binding Subtitulo, Source={x:Reference Root}}"
+                               Style="{StaticResource TextoAyuda}" FontSize="14" TextColor="{StaticResource BlancoTexto}" />
+                    </VerticalStackLayout>
+                </Grid>
+                <ContentView x:Name="Ranura" IsVisible="False" />
+            </VerticalStackLayout>
+        </Grid>
+    </Border>
+</ContentView>

@@ -1,0 +1,140 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<!-- Pantalla principal: secciones y barra inferior con el calendario al centro. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AsiserApp.ViewModels"
+             xmlns:views="clr-namespace:AsiserApp.Views"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             xmlns:converters="clr-namespace:AsiserApp.Converters"
+             x:Class="AsiserApp.Views.PrincipalPage"
+             x:DataType="vm:PrincipalViewModel"
+             Style="{StaticResource PaginaBase}"
+             Title="Inicio">
+
+    <ContentPage.Resources>
+        <converters:VisibleAColumnaConverter x:Key="VisibleAColumna" />
+    </ContentPage.Resources>
+
+    <Grid RowDefinitions="*,Auto">
+        <Grid>
+            <ContentView IsVisible="{Binding EsUsuarios}">
+                <views:UsuariosView BindingContext="{Binding Usuarios}" />
+            </ContentView>
+            <ContentView IsVisible="{Binding EsClientes}">
+                <views:ClientesView BindingContext="{Binding Clientes}" />
+            </ContentView>
+            <ContentView IsVisible="{Binding EsRegistro}">
+                <views:RegistroServicioView BindingContext="{Binding Registro}" />
+            </ContentView>
+            <ContentView IsVisible="{Binding EsCalendario}">
+                <views:CalendarioView BindingContext="{Binding Calendario}" />
+            </ContentView>
+            <ContentView IsVisible="{Binding EsListaServicios}">
+                <views:ServiciosView BindingContext="{Binding Servicios}" />
+            </ContentView>
+            <ContentView IsVisible="{Binding EsRecargos}">
+                <views:RecargosView BindingContext="{Binding Recargos}" />
+            </ContentView>
+            <ContentView IsVisible="{Binding EsPerfil}">
+                <views:PerfilView BindingContext="{Binding Perfil}" />
+            </ContentView>
+
+            <!-- Campana de avisos sobre el encabezado de cualquier sección -->
+            <Grid WidthRequest="48" HeightRequest="48" HorizontalOptions="End" VerticalOptions="Start" Margin="0,34,12,0"
+                  SemanticProperties.Description="Avisos">
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding AbrirAvisosCommand}" />
+                </Grid.GestureRecognizers>
+                <Ellipse Fill="{StaticResource BlancoVelo}" WidthRequest="40" HeightRequest="40" />
+                <Path Data="{StaticResource IconoCampana}" Fill="{StaticResource White}" Aspect="Uniform"
+                      WidthRequest="20" HeightRequest="20" HorizontalOptions="Center" VerticalOptions="Center" />
+                <Border IsVisible="{Binding HayAvisos}" BackgroundColor="{StaticResource Error}" StrokeThickness="0"
+                        StrokeShape="RoundRectangle 9" MinimumWidthRequest="18" HeightRequest="18" Padding="4,0"
+                        HorizontalOptions="End" VerticalOptions="Start">
+                    <Label Text="{Binding AvisosTexto}" FontFamily="OpenSansSemibold" FontSize="10" TextColor="{StaticResource White}"
+                           HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+            </Grid>
+
+            <controls:AvisoFlotante Visible="{Binding FlotanteVisible}" Titulo="{Binding FlotanteTitulo}" Mensaje="{Binding FlotanteMensaje}"
+                                    Estilo="{Binding FlotanteEstilo}" ComandoAbrir="{Binding AbrirFlotanteCommand}"
+                                    ComandoCerrar="{Binding CerrarFlotanteCommand}" />
+        </Grid>
+
+        <!-- Barra inferior: isla flotante, más baja que los botones para que el círculo central sobresalga. -->
+        <Grid Grid.Row="1" HeightRequest="88" Margin="12,0,12,10">
+            <Border BackgroundColor="{StaticResource Surface}"
+                    Stroke="{StaticResource Border}"
+                    StrokeThickness="1"
+                    StrokeShape="RoundRectangle 26"
+                    HeightRequest="66"
+                    VerticalOptions="End">
+                <Border.Shadow>
+                    <Shadow Brush="{StaticResource PrimaryDeep}" Offset="0,6" Radius="20" Opacity="0.16" />
+                </Border.Shadow>
+            </Border>
+
+            <!-- El calendario va en una columna fija entre dos mitades iguales: queda centrado con cualquier rol.
+                 Servicios pasa a la izquierda cuando el rol no tiene nada más que mostrar de ese lado. -->
+            <Grid VerticalOptions="End" ColumnDefinitions="*,80,*">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="{Binding PuedeGestionarUsuarios, Converter={StaticResource VisibleAColumna}}" />
+                        <ColumnDefinition Width="{Binding PuedeRegistrar, Converter={StaticResource VisibleAColumna}}" />
+                        <ColumnDefinition Width="{Binding ServiciosALaIzquierda, Converter={StaticResource VisibleAColumna}}" />
+                    </Grid.ColumnDefinitions>
+                    <controls:BotonBarra Grid.Column="0"
+                                         Texto="Usuarios"
+                                         Icono="{StaticResource IconoGrupo}"
+                                         IsVisible="{Binding PuedeGestionarUsuarios}"
+                                         Activo="{Binding EsDirectorio}"
+                                         Comando="{Binding IrCommand}"
+                                         Parametro="{x:Static vm:Seccion.Usuarios}" />
+                    <controls:BotonBarra Grid.Column="1"
+                                         Texto="Registro"
+                                         Icono="{StaticResource IconoRegistro}"
+                                         IsVisible="{Binding PuedeRegistrar}"
+                                         Activo="{Binding EsRegistro}"
+                                         Comando="{Binding IrCommand}"
+                                         Parametro="{x:Static vm:Seccion.Registro}" />
+                    <controls:BotonBarra Grid.Column="2"
+                                         Texto="Servicios"
+                                         Icono="{StaticResource IconoLista}"
+                                         IsVisible="{Binding ServiciosALaIzquierda}"
+                                         Activo="{Binding EsServicios}"
+                                         Comando="{Binding IrCommand}"
+                                         Parametro="{x:Static vm:Seccion.Servicios}" />
+                </Grid>
+
+                <controls:BotonBarra Grid.Column="1"
+                                     Texto="Calendario"
+                                     Icono="{StaticResource IconoCalendario}"
+                                     Resaltado="True"
+                                     Activo="{Binding EsCalendario}"
+                                     Comando="{Binding IrCommand}"
+                                     Parametro="{x:Static vm:Seccion.Calendario}" />
+
+                <Grid Grid.Column="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="{Binding ServiciosALaDerecha, Converter={StaticResource VisibleAColumna}}" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <controls:BotonBarra Texto="Servicios"
+                                         Icono="{StaticResource IconoLista}"
+                                         IsVisible="{Binding ServiciosALaDerecha}"
+                                         Activo="{Binding EsServicios}"
+                                         Comando="{Binding IrCommand}"
+                                         Parametro="{x:Static vm:Seccion.Servicios}" />
+                    <controls:BotonBarra Grid.Column="1"
+                                         Texto="Perfil"
+                                         Icono="{StaticResource IconoPersona}"
+                                         Activo="{Binding EsPerfil}"
+                                         Comando="{Binding IrCommand}"
+                                         Parametro="{x:Static vm:Seccion.Perfil}" />
+                </Grid>
+            </Grid>
+        </Grid>
+        <!-- Loader global: cubre la página y bloquea toques mientras se guarda -->
+        <controls:CapaCarga Grid.RowSpan="10" Grid.ColumnSpan="10" />
+    </Grid>
+</ContentPage>

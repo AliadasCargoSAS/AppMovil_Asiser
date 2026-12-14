@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Botón de la barra inferior. Resaltado dibuja el círculo elevado del calendario. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             x:Class="AsiserApp.Controls.BotonBarra"
+             x:Name="Root"
+             x:DataType="controls:BotonBarra">
+    <Grid RowDefinitions="*,Auto" RowSpacing="6" Padding="0,0,0,9" HeightRequest="88"
+          SemanticProperties.Description="{Binding Texto, Source={x:Reference Root}}">
+        <Grid.GestureRecognizers>
+            <TapGestureRecognizer Command="{Binding Comando, Source={x:Reference Root}}"
+                                  CommandParameter="{Binding Parametro, Source={x:Reference Root}}" />
+        </Grid.GestureRecognizers>
+
+        <Border x:Name="Circulo"
+                IsVisible="False"
+                WidthRequest="56" HeightRequest="56"
+                StrokeThickness="2"
+                StrokeShape="RoundRectangle 28"
+                Padding="0"
+                HorizontalOptions="Center" VerticalOptions="Start">
+            <Border.Shadow>
+                <Shadow Brush="{StaticResource PrimaryBrush}" Offset="0,5" Radius="12" Opacity="0.35" />
+            </Border.Shadow>
+            <!-- El ícono va dentro del círculo para que quede centrado en cualquier pantalla. -->
+            <Path x:Name="FiguraCentral"
+                  Data="{Binding Icono, Source={x:Reference Root}}"
+                  Aspect="Uniform"
+                  WidthRequest="26" HeightRequest="26"
+                  HorizontalOptions="Center" VerticalOptions="Center" />
+        </Border>
+
+        <!-- Fondo del botón activo -->
+        <Border x:Name="Pildora"
+                IsVisible="False"
+                WidthRequest="52" HeightRequest="30"
+                Background="{StaticResource GradienteMarca}"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 15"
+                HorizontalOptions="Center" VerticalOptions="End"
+                Margin="0,0,0,-4" />
+
+        <Path x:Name="Figura"
+              Data="{Binding Icono, Source={x:Reference Root}}"
+              Aspect="Uniform"
+              WidthRequest="22" HeightRequest="22"
+              HorizontalOptions="Center" VerticalOptions="End" />
+
+        <Label x:Name="Leyenda" Grid.Row="1"
+               Text="{Binding Texto, Source={x:Reference Root}}"
+               FontFamily="OpenSansSemibold" FontSize="11"
+               HorizontalOptions="Center" />
+    </Grid>
+</ContentView>

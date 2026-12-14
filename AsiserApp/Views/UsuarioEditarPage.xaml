@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AsiserApp.ViewModels"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             x:Class="AsiserApp.Views.UsuarioEditarPage"
+             x:DataType="vm:UsuarioEditarViewModel"
+             Style="{StaticResource PaginaBase}"
+             Title="Usuario">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <controls:Encabezado Titulo="{Binding TituloPagina}" Subtitulo="Datos, rol y acceso"
+                             MostrarAtras="True" ComandoAtras="{Binding VolverCommand}" />
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="16,20" Spacing="{StaticResource Espacio12}">
+                <controls:AvisoError Mensaje="{Binding Error}" />
+
+                <Border IsVisible="{Binding SoloLectura}" BackgroundColor="{StaticResource PrimarySoft}"
+                        StrokeThickness="0" StrokeShape="RoundRectangle 14" Padding="12">
+                    <Label Text="{Binding AvisoSoloLectura}"
+                           Style="{StaticResource TextoCuerpo}" FontSize="14" TextColor="{StaticResource PrimaryDeep}" />
+                </Border>
+
+                <Border Style="{StaticResource TarjetaSuave}" IsEnabled="{Binding Editable}">
+                    <VerticalStackLayout Spacing="{StaticResource Espacio8}">
+                        <controls:TituloSeccion Titulo="Datos de la persona" />
+                        <controls:CampoTexto Etiqueta="Nombres" Texto="{Binding Nombres, Mode=TwoWay}"
+                                             Icono="{StaticResource IconoPersona}" Error="{Binding ErrorNombres}" />
+                        <controls:CampoTexto Etiqueta="Cédula" Texto="{Binding Cedula, Mode=TwoWay}"
+                                             Icono="{StaticResource IconoCedula}" Teclado="Numeric"
+                                             IsEnabled="{Binding PuedeEditarCedula}" Error="{Binding ErrorCedula}">
+                            <controls:CampoTexto.Triggers>
+                                <DataTrigger TargetType="controls:CampoTexto" Binding="{Binding PuedeEditarCedula}" Value="False">
+                                    <Setter Property="Opacity" Value="0.55" />
+                                </DataTrigger>
+                            </controls:CampoTexto.Triggers>
+                        </controls:CampoTexto>
+                        <Label Text="{Binding AyudaCedula}" Style="{StaticResource TextoAyuda}" IsVisible="{Binding EsEdicion}" />
+                        <controls:CampoTexto Etiqueta="Clave" Texto="{Binding Clave, Mode=TwoWay}"
+                                             Icono="{StaticResource IconoCandado}" EsClave="True" Error="{Binding ErrorClave}" />
+                        <Label Text="{Binding AyudaClave}" Style="{StaticResource TextoAyuda}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource TarjetaSuave}" IsEnabled="{Binding Editable}">
+                    <VerticalStackLayout Spacing="{StaticResource Espacio8}">
+                        <controls:TituloSeccion Titulo="Rol y permisos" />
+                        <controls:CampoSeleccion Etiqueta="Rol" Items="{Binding Roles}" Icono="{StaticResource IconoEscudo}"
+                                                 Seleccionado="{Binding RolElegido, Mode=TwoWay}" Error="{Binding ErrorRol}" />
+                        <VerticalStackLayout Spacing="{StaticResource Espacio8}" Margin="0,4,0,0" BindableLayout.ItemsSource="{Binding PermisosRol}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Espacio12}">
+                                        <Border WidthRequest="22" HeightRequest="22" StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                                                BackgroundColor="{StaticResource SuccessSoft}" VerticalOptions="Start">
+                                            <Path Data="{StaticResource IconoCheck}" Fill="{StaticResource SuccessText}" Aspect="Uniform"
+                                                  WidthRequest="12" HeightRequest="12" HorizontalOptions="Center" VerticalOptions="Center" />
+                                        </Border>
+                                        <Label Grid.Column="1" Text="{Binding .}" Style="{StaticResource TextoCuerpo}" FontSize="14" VerticalOptions="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource TarjetaSuave}" IsEnabled="{Binding Editable}">
+                    <VerticalStackLayout Spacing="{StaticResource Espacio8}">
+                        <controls:TituloSeccion Titulo="Datos laborales" />
+                        <controls:CampoTexto Etiqueta="Cargo" Texto="{Binding Cargo, Mode=TwoWay}" Icono="{StaticResource IconoEscudo}" LongitudMaxima="80" />
+                        <controls:CampoTexto Etiqueta="Área de trabajo" Texto="{Binding Area, Mode=TwoWay}" Icono="{StaticResource IconoGrupo}" LongitudMaxima="80" />
+                        <controls:CampoTexto Etiqueta="Ciudad donde vive" Texto="{Binding Ciudad, Mode=TwoWay}" Icono="{StaticResource IconoUbicacion}" LongitudMaxima="80" />
+                        <Label Text="{Binding AyudaLaboral}" Style="{StaticResource TextoAyuda}"
+                               IsVisible="{Binding EsAuxiliar}" />
+                        <Label Text="Fecha de ingreso" Style="{StaticResource EtiquetaCampo}" IsVisible="{Binding PuedeEditarNomina}" />
+                        <Border Style="{StaticResource MarcoCampo}" IsVisible="{Binding PuedeEditarNomina}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="{StaticResource Espacio8}">
+                                <Path Data="{StaticResource IconoCalendario}" Fill="{StaticResource Primary}" Aspect="Uniform"
+                                      WidthRequest="18" HeightRequest="18" VerticalOptions="Center" />
+                                <DatePicker Grid.Column="1" Date="{Binding FechaIngreso, Mode=TwoWay}" Format="dd/MM/yyyy"
+                                            TextColor="{StaticResource TextPrimary}" BackgroundColor="Transparent" VerticalOptions="Center"
+                                            SemanticProperties.Description="Fecha de ingreso" />
+                            </Grid>
+                        </Border>
+                        <Label Text="{Binding ErrorFechaIngreso}" Style="{StaticResource ErrorCampo}"
+                               IsVisible="{Binding ErrorFechaIngreso, Converter={StaticResource TieneTexto}}" />
+                        <Border BackgroundColor="{StaticResource SuccessSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                                Padding="10,4" HorizontalOptions="Start" IsVisible="{Binding PuedeEditarNomina}">
+                            <Label Text="{Binding ExperticiaTexto}" FontFamily="OpenSansSemibold" FontSize="13" TextColor="{StaticResource SuccessText}" />
+                        </Border>
+                        <controls:CampoTexto Etiqueta="Salario" Texto="{Binding Salario, Mode=TwoWay}" Teclado="Numeric"
+                                             Icono="{StaticResource IconoDocumento}" Error="{Binding ErrorSalario}"
+                                             IsVisible="{Binding PuedeEditarNomina}" />
+                        <Label Text="Se usa para calcular el valor de las horas extra." Style="{StaticResource TextoAyuda}"
+                               IsVisible="{Binding PuedeEditarNomina}" />
+                        <controls:CampoSeleccion Etiqueta="Sede de trabajo" Items="{Binding Sedes}" Icono="{StaticResource IconoUbicacion}"
+                                                 Seleccionado="{Binding Sede, Mode=TwoWay}" Error="{Binding ErrorSede}" />
+                        <Label Text="+ Nueva sede" Style="{StaticResource EnlaceTexto}" Padding="0,4">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding NuevaSedeCommand}" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource TarjetaSuave}" IsVisible="{Binding EsEdicion}" IsEnabled="{Binding Editable}">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Espacio12}">
+                        <VerticalStackLayout VerticalOptions="Center">
+                            <Label Text="Usuario activo" Style="{StaticResource EtiquetaCampo}" />
+                            <Label Text="Si lo desactivas, ya no podrá ingresar." Style="{StaticResource TextoAyuda}" />
+                        </VerticalStackLayout>
+                        <Switch Grid.Column="1" IsToggled="{Binding Activo, Mode=TwoWay}" OnColor="{StaticResource Primary}" VerticalOptions="Center"
+                                SemanticProperties.Description="Usuario activo" />
+                    </Grid>
+                </Border>
+
+                <Label Text="Eliminar usuario" Style="{StaticResource EnlaceTexto}" TextColor="{StaticResource Error}"
+                       IsVisible="{Binding PuedeEliminar}" HorizontalOptions="Center" Padding="16,12">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding EliminarCommand}" />
+                    </Label.GestureRecognizers>
+                </Label>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Border Grid.Row="2" Style="{StaticResource BarraAcciones}" IsVisible="{Binding Editable}">
+            <Button Text="Guardar" Style="{StaticResource BotonPrimario}" Command="{Binding GuardarCommand}" />
+        </Border>
+        <!-- Loader global: cubre la página y bloquea toques mientras se guarda -->
+        <controls:CapaCarga Grid.RowSpan="10" Grid.ColumnSpan="10" />
+    </Grid>
+</ContentPage>

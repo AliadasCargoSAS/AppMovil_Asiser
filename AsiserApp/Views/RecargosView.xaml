@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- Recargos por quincena, al lado de Servicios. Coordinación ve a cada auxiliar; el auxiliar, lo suyo. -->
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:AsiserApp.ViewModels"
+             xmlns:models="clr-namespace:AsiserApp.Models"
+             xmlns:controls="clr-namespace:AsiserApp.Controls"
+             x:Class="AsiserApp.Views.RecargosView"
+             x:DataType="vm:RecargosViewModel">
+
+    <Grid RowDefinitions="Auto,Auto,*">
+        <controls:Encabezado Titulo="Recargos" Subtitulo="Lo que lleva cada auxiliar por quincena">
+            <controls:Encabezado.Extra>
+                <VerticalStackLayout Spacing="{StaticResource Espacio12}">
+                    <controls:PestanasDirectorio EnClientes="True" TextoUsuarios="Servicios" TextoClientes="Recargos"
+                                                 ComandoUsuarios="{Binding VerServiciosCommand}" />
+                    <!-- Quincena: anterior y siguiente -->
+                    <Border BackgroundColor="{StaticResource Surface}" StrokeThickness="0" StrokeShape="RoundRectangle 14" HeightRequest="48">
+                        <Grid ColumnDefinitions="48,*,48">
+                            <Label Text="‹" FontSize="26" TextColor="{StaticResource PrimaryDark}" HorizontalOptions="Center" VerticalOptions="Center"
+                                   SemanticProperties.Description="Quincena anterior">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding AnteriorCommand}" />
+                                </Label.GestureRecognizers>
+                            </Label>
+                            <Label Grid.Column="1" Text="{Binding PeriodoTexto}" Style="{StaticResource EtiquetaCampo}"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                            <Label Grid.Column="2" Text="›" FontSize="26" TextColor="{StaticResource PrimaryDark}" HorizontalOptions="Center" VerticalOptions="Center"
+                                   IsVisible="{Binding PuedeAvanzar}" SemanticProperties.Description="Quincena siguiente">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SiguienteCommand}" />
+                                </Label.GestureRecognizers>
+                            </Label>
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+            </controls:Encabezado.Extra>
+        </controls:Encabezado>
+
+        <VerticalStackLayout Grid.Row="1" Padding="16,12,16,4" Spacing="{StaticResource Espacio8}">
+            <controls:AvisoError Mensaje="{Binding Error}" Comando="{Binding ReintentarCommand}" />
+
+            <Label Text="‹  Todos los auxiliares" Style="{StaticResource EnlaceTexto}" Padding="0,8" IsVisible="{Binding PuedeVolver}">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding VolverATodosCommand}" />
+                </Label.GestureRecognizers>
+            </Label>
+
+            <!-- Total aprobado del periodo -->
+            <Border Style="{StaticResource TarjetaSuave}">
+                <VerticalStackLayout Spacing="{StaticResource Espacio4}">
+                    <Label Text="{Binding TituloDetalle}" Style="{StaticResource TextoAyuda}" IsVisible="{Binding VerDetalle}" />
+                    <Label Text="Total aprobado de la quincena" Style="{StaticResource TextoAyuda}" IsVisible="{Binding VerLista}" />
+                    <Label Text="{Binding TotalTexto}" FontFamily="OpenSansSemibold" FontSize="28" TextColor="{StaticResource PrimaryDark}" />
+                    <Label Text="{Binding TotalAyuda}" Style="{StaticResource TextoAyuda}" />
+                    <Border BackgroundColor="{StaticResource WarningSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 10" Padding="10,6"
+                            IsVisible="{Binding PendientesTexto, Converter={StaticResource TieneTexto}}">
+                        <Label Text="{Binding PendientesTexto}" FontSize="13" TextColor="{StaticResource Gray900}" />
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Buscador de auxiliares (solo coordinación) -->
+            <Border BackgroundColor="{StaticResource Surface}" Stroke="{StaticResource Border}" StrokeThickness="1"
+                    StrokeShape="RoundRectangle 14" Padding="14,0" HeightRequest="48" IsVisible="{Binding VerLista}">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="{StaticResource Espacio8}">
+                    <Path Data="{StaticResource IconoBuscar}" Fill="{StaticResource Gray500}" Aspect="Uniform"
+                          WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+                    <Entry Grid.Column="1" Text="{Binding Buscar, Mode=TwoWay}" Style="{StaticResource EntradaCampo}"
+                           Placeholder="Buscar auxiliar o sede" PlaceholderColor="{StaticResource Gray500}"
+                           SemanticProperties.Description="Buscar auxiliar por nombre o sede" />
+                    <Label Grid.Column="2" Text="Limpiar" Style="{StaticResource EnlaceTexto}" FontSize="13"
+                           VerticalOptions="Center" Padding="8,12"
+                           IsVisible="{Binding Buscar, Converter={StaticResource TieneTexto}}">
+                        <Label.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding LimpiarBusquedaCommand}" />
+                        </Label.GestureRecognizers>
+                    </Label>
+                </Grid>
+            </Border>
+        </VerticalStackLayout>
+
+        <!-- Coordinación: un renglón por auxiliar con su total -->
+        <RefreshView Grid.Row="2" Margin="16,4,16,0" IsVisible="{Binding VerLista}" Command="{Binding RefrescarCommand}" IsRefreshing="{Binding Refrescando, Mode=TwoWay}"
+                     RefreshColor="{StaticResource Primary}">
+            <CollectionView ItemsSource="{Binding Auxiliares}">
+                <CollectionView.EmptyView>
+                    <controls:EstadoVacio Icono="{StaticResource IconoRecargo}" Titulo="Sin recargos" Mensaje="{Binding VacioMensaje}" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:AuxiliarRecargoItem">
+                        <Grid Padding="0,0,0,10">
+                            <Border Style="{StaticResource TarjetaFila}" Padding="12" Margin="0" StrokeThickness="0">
+                                <Border.Shadow>
+                                    <Shadow Brush="{StaticResource PrimaryDeep}" Offset="0,3" Radius="10" Opacity="0.07" />
+                                </Border.Shadow>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding VerAuxiliarCommand, Source={RelativeSource AncestorType={x:Type vm:RecargosViewModel}}, x:DataType=vm:RecargosViewModel}"
+                                                          CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Espacio12}">
+                                    <VerticalStackLayout VerticalOptions="Center">
+                                        <Label Text="{Binding Nombres}" Style="{StaticResource EtiquetaCampo}" FontSize="16" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding Resumen}" Style="{StaticResource TextoAyuda}" />
+                                        <Label Text="{Binding SinValor}" Style="{StaticResource TextoAyuda}" TextColor="{StaticResource Warning}"
+                                               IsVisible="{Binding TieneSinValor}" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="{StaticResource Espacio4}">
+                                        <Label Text="{Binding TotalTexto}" FontFamily="OpenSansSemibold" FontSize="16"
+                                               TextColor="{StaticResource PrimaryDark}" HorizontalOptions="End" />
+                                        <Border BackgroundColor="{StaticResource WarningSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                                                Padding="10,3" HorizontalOptions="End" IsVisible="{Binding TienePendientes}">
+                                            <Label Text="{Binding Pendientes}" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource Warning}" />
+                                        </Border>
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="24" Color="Transparent" />
+                </CollectionView.Footer>
+            </CollectionView>
+        </RefreshView>
+
+        <!-- Detalle: cada servicio con recargo -->
+        <RefreshView Grid.Row="2" Margin="16,4,16,0" IsVisible="{Binding VerDetalle}" Command="{Binding RefrescarCommand}" IsRefreshing="{Binding Refrescando, Mode=TwoWay}"
+                     RefreshColor="{StaticResource Primary}">
+            <CollectionView ItemsSource="{Binding Movimientos}">
+                <CollectionView.EmptyView>
+                    <controls:EstadoVacio Icono="{StaticResource IconoRecargo}" Titulo="Sin recargos" Mensaje="{Binding VacioMensaje}" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:MovimientoRecargoItem">
+                        <Grid Padding="0,0,0,10">
+                            <Border Style="{StaticResource TarjetaFila}" Padding="12" Margin="0" StrokeThickness="0">
+                                <Border.Shadow>
+                                    <Shadow Brush="{StaticResource PrimaryDeep}" Offset="0,3" Radius="10" Opacity="0.07" />
+                                </Border.Shadow>
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding AbrirServicioCommand, Source={RelativeSource AncestorType={x:Type vm:RecargosViewModel}}, x:DataType=vm:RecargosViewModel}"
+                                                          CommandParameter="{Binding .}" />
+                                </Border.GestureRecognizers>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="{StaticResource Espacio12}">
+                                    <VerticalStackLayout VerticalOptions="Center">
+                                        <Label Text="{Binding Cliente}" Style="{StaticResource EtiquetaCampo}" FontSize="16" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding Fecha}" Style="{StaticResource TextoAyuda}" />
+                                        <Label Text="{Binding Detalle}" Style="{StaticResource TextoAyuda}" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding Clase}" Style="{StaticResource TextoAyuda}" TextColor="{StaticResource PrimaryDark}" />
+                                    </VerticalStackLayout>
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="{StaticResource Espacio4}">
+                                        <Label Text="{Binding Valor}" FontFamily="OpenSansSemibold" FontSize="16"
+                                               TextColor="{StaticResource PrimaryDark}" HorizontalOptions="End" />
+                                        <Border BackgroundColor="{StaticResource WarningSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 11"
+                                                Padding="10,3" HorizontalOptions="End" IsVisible="{Binding PorAprobar}">
+                                            <Label Text="Por aprobar" FontFamily="OpenSansSemibold" FontSize="12" TextColor="{StaticResource Warning}" />
+                                        </Border>
+                                    </VerticalStackLayout>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="24" Color="Transparent" />
+                </CollectionView.Footer>
+            </CollectionView>
+        </RefreshView>
+
+        <ActivityIndicator Grid.Row="2" IsRunning="{Binding CargandoSinRefrescar}" IsVisible="{Binding CargandoSinRefrescar}" Color="{StaticResource Primary}"
+                           WidthRequest="28" HeightRequest="28" VerticalOptions="Start" Margin="0,16,0,0" InputTransparent="True" />
+    </Grid>
+</ContentView>
