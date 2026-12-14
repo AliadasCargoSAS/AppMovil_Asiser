@@ -22,8 +22,8 @@ public static class ApiConfig
         ? new Uri("http://10.0.2.2:5054/")
         : new Uri("http://localhost:5054/");
 #else
-    // TODO: reemplazar por la URL HTTPS del servidor de producción.
-    private static Uri PorEntorno { get; } = new Uri("https://api.aliadascargo.com/");
+    // Servidor de producción (VPS de Hostinger, Nginx + Let's Encrypt).
+    private static Uri PorEntorno { get; } = new Uri("https://aliadasasiser.tech/");
 #endif
 
     public static TimeSpan Timeout { get; } = TimeSpan.FromSeconds(20);
