@@ -1,0 +1,217 @@
+@page "/servicios/{Id:int}"
+@inject ApiCliente Api
+@inject Sesion Sesion
+
+<PageTitle>Servicio #@Id · Aliadas Cargo</PageTitle>
+
+<a class="enlace-volver" href="servicios">‹ Volver a servicios</a>
+
+<AvisoError Mensaje="@_error" Reintentar="CargarAsync" />
+
+@if (_servicio is null && _error is null)
+{
+    <div class="tarjeta"><div class="esqueleto-fila"></div><div class="esqueleto-fila"></div><div class="esqueleto-fila"></div></div>
+}
+else if (_servicio is { } s)
+{
+    <div class="encabezado-pagina">
+        <div>
+            <h1>Servicio #@s.Id · @s.Cliente</h1>
+            <p class="texto-ayuda">Orden @s.OrdenServicio · @s.Ciudad</p>
+        </div>
+        <EtiquetaEstado Estado="s.Estado" />
+    </div>
+
+    <div class="rejilla-detalle">
+        <section class="tarjeta">
+            <h2>Programación</h2>
+            <dl class="datos">
+                <dt>Horario programado</dt><dd>@Formato.Horario(s.InicioProgramado, s.FinProgramado)</dd>
+                <dt>Inicio real</dt><dd>@Formato.FechaHora(s.InicioReal)</dd>
+                <dt>Cierre real</dt><dd>@Formato.FechaHora(s.FinReal)</dd>
+                <dt>Tipo de documento</dt><dd>@s.TipoDocumento</dd>
+                <dt>Creado por</dt><dd>@s.CreadoPor, @Formato.FechaHora(s.CreadoEn)</dd>
+            </dl>
+        </section>
+
+        <section class="tarjeta">
+            <h2>Auxiliares <span class="texto-ayuda">(@s.Auxiliares.Count de @s.AuxiliaresRequeridos)</span></h2>
+            @if (s.Auxiliares.Count == 0)
+            {
+                <p class="texto-ayuda">Todavía no hay auxiliares asignados.</p>
+            }
+            else
+            {
+                <ul class="lista-personas">
+                    @foreach (var a in s.Auxiliares)
+                    {
+                        <li>
+                            <strong>@a.Nombres</strong>
+                            <span class="texto-ayuda">
+                                @(a.Sede ?? "Sin sede")@(a.Inicio is { } inicio ? $" · Marcó inicio {Formato.FechaHora(inicio)}" : "")
+                            </span>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+
+        @if (s.Recargo is not null || s.GeneraRecargo is not null)
+        {
+            <section class="tarjeta">
+                <h2>Recargo</h2>
+                @if (s.Recargo is { } recargo)
+                {
+                    <p><strong>@recargo.Clase.Nombre()</strong> · @recargo.Horas.ToString("0.##") h@(recargo.Valor is { } v ? $" · {Formato.Moneda(v)} por persona" : "")</p>
+                    <ul class="lista-personas">
+                        @foreach (var p in recargo.PorAuxiliar)
+                        {
+                            <li>
+                                <strong>@p.Nombres</strong>
+                                <span class="texto-ayuda">
+                                    @(p.Clase is { } c ? $"{c.Nombre()} · {p.Horas:0.##} h · {Formato.Moneda(p.Valor)}" : "Sin recargo en su horario")
+                                </span>
+                            </li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="texto-ayuda">@(s.GeneraRecargo == true ? "Genera recargo; se calcula al cerrar." : "No genera recargo.")</p>
+                }
+            </section>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(s.Actividades) || !string.IsNullOrWhiteSpace(s.Comentarios))
+        {
+            <section class="tarjeta">
+                <h2>Cierre</h2>
+                @if (!string.IsNullOrWhiteSpace(s.Actividades))
+                {
+                    <h3>Actividades</h3>
+                    <p class="texto-largo">@s.Actividades</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(s.Comentarios))
+                {
+                    <h3>Comentarios</h3>
+                    <p class="texto-largo">@s.Comentarios</p>
+                }
+            </section>
+        }
+    </div>
+
+    @if (s.Fotos.Count > 0)
+    {
+        <section class="tarjeta">
+            <h2>Fotos <span class="texto-ayuda">(@s.Fotos.Count)</span></h2>
+            <div class="galeria">
+                @foreach (var fotoId in s.Fotos)
+                {
+                    @if (_fotos.TryGetValue(fotoId, out var url))
+                    {
+                        <button class="galeria-foto" @onclick="() => _ampliada = url" aria-label="Ampliar foto">
+                            <img src="@url" alt="Foto del servicio @s.Id" />
+                        </button>
+                    }
+                    else
+                    {
+                        <div class="galeria-foto esqueleto" aria-label="Cargando foto"></div>
+                    }
+                }
+            </div>
+        </section>
+    }
+
+    @if (s.Transportes.Count > 0)
+    {
+        <section class="tarjeta">
+            <h2>Transporte</h2>
+            <table class="tabla tabla-simple">
+                <thead><tr><th scope="col">Persona</th><th scope="col">Medio</th><th scope="col">Valor</th><th scope="col">Fecha</th></tr></thead>
+                <tbody>
+                    @foreach (var t in s.Transportes)
+                    {
+                        <tr>
+                            <td data-titulo="Persona">@t.Usuario</td>
+                            <td data-titulo="Medio">@t.Medio.Nombre()</td>
+                            <td data-titulo="Valor">@Formato.Moneda(t.Valor)</td>
+                            <td data-titulo="Fecha">@Formato.FechaHora(t.Fecha)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+    }
+
+    @if (s.Eventos.Count > 0)
+    {
+        <section class="tarjeta">
+            <h2>Historial</h2>
+            <ol class="linea-tiempo">
+                @foreach (var e in s.Eventos.OrderBy(e => e.Fecha))
+                {
+                    <li>
+                        <EtiquetaEstado Estado="e.Etapa" />
+                        <div>
+                            <strong>@e.Usuario</strong>
+                            <span class="texto-ayuda">@Formato.FechaHora(e.Fecha)</span>
+                            @if (!string.IsNullOrWhiteSpace(e.Nota))
+                            {
+                                <p>@e.Nota</p>
+                            }
+                            @if (e.Ubicacion is { } u)
+                            {
+                                <a class="enlace" target="_blank" rel="noopener"
+                                   href="@($"https://www.google.com/maps?q={u.Latitud.ToString(System.Globalization.CultureInfo.InvariantCulture)},{u.Longitud.ToString(System.Globalization.CultureInfo.InvariantCulture)}")">Ver ubicación</a>
+                            }
+                        </div>
+                    </li>
+                }
+            </ol>
+        </section>
+    }
+
+    @if (_ampliada is not null)
+    {
+        <div class="visor" role="dialog" aria-label="Foto ampliada" @onclick="() => _ampliada = null">
+            <img src="@_ampliada" alt="Foto ampliada del servicio @s.Id" />
+            <button class="boton boton-secundario visor-cerrar" @onclick="() => _ampliada = null">Cerrar</button>
+        </div>
+    }
+
+    <p class="texto-ayuda nota-pie">Para iniciar, cerrar o aprobar el servicio usa la app del celular. Estas acciones llegan pronto a la web.</p>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private ServicioDetalle? _servicio;
+    private readonly Dictionary<int, string> _fotos = [];
+    private string? _error;
+    private string? _ampliada;
+
+    protected override Task OnParametersSetAsync() => CargarAsync();
+
+    private async Task CargarAsync()
+    {
+        _error = null;
+        _servicio = null;
+        _fotos.Clear();
+        var resultado = await Api.ObtenerServicioAsync(Id);
+        if (!resultado.Exito)
+        {
+            _error = resultado.Error;
+            return;
+        }
+        _servicio = resultado.Valor;
+        StateHasChanged();
+
+        // Las fotos se bajan una por una para que la página se vea de inmediato.
+        foreach (var fotoId in _servicio!.Fotos)
+        {
+            var foto = await Api.FotoAsync($"api/v1/servicios/{Id}/fotos/{fotoId}");
+            if (foto.Exito) _fotos[fotoId] = foto.Valor!;
+            StateHasChanged();
+        }
+    }
+}

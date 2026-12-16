@@ -1,0 +1,80 @@
+@page "/login"
+@layout VacioLayout
+@inject ApiCliente Api
+@inject Sesion Sesion
+@inject NavigationManager Nav
+
+<PageTitle>Iniciar sesión · Aliadas Cargo</PageTitle>
+
+<div class="login">
+    <section class="login-tarjeta">
+        <img src="img/logo_completo.png" alt="Aliadas Cargo" class="login-logo" />
+        <h1>Iniciar sesión</h1>
+        <p class="texto-ayuda">Entra con la misma cédula y clave de la app del celular.</p>
+
+        <EditForm Model="_datos" OnValidSubmit="EntrarAsync" FormName="login">
+            <label class="campo">
+                <span class="campo-etiqueta">Cédula</span>
+                <InputText @bind-Value="_datos.Cedula" inputmode="numeric" autocomplete="username"
+                           class="campo-entrada" placeholder="Tu número de cédula" />
+            </label>
+            <label class="campo">
+                <span class="campo-etiqueta">Clave</span>
+                <InputText @bind-Value="_datos.Clave" type="password" autocomplete="current-password"
+                           class="campo-entrada" placeholder="Tu clave" />
+            </label>
+
+            <AvisoError Mensaje="@_error" />
+
+            <button type="submit" class="boton boton-primario boton-ancho" disabled="@_cargando">
+                @(_cargando ? "Entrando…" : "Entrar")
+            </button>
+        </EditForm>
+    </section>
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "volver")] public string? Volver { get; set; }
+
+    private readonly DatosLogin _datos = new();
+    private string? _error;
+    private bool _cargando;
+
+    private sealed class DatosLogin
+    {
+        public string Cedula { get; set; } = "";
+        public string Clave { get; set; } = "";
+    }
+
+    protected override void OnInitialized()
+    {
+        if (Sesion.Activa) Nav.NavigateTo(Destino, replace: true);
+    }
+
+    // Solo rutas internas, para que un enlace no pueda mandar a otro sitio después del login.
+    private string Destino => Volver is { Length: > 0 } v && !v.Contains("://") && !v.StartsWith("/") && !v.StartsWith("\\")
+        ? v : "servicios";
+
+    private async Task EntrarAsync()
+    {
+        _error = null;
+        if (string.IsNullOrWhiteSpace(_datos.Cedula) || string.IsNullOrEmpty(_datos.Clave))
+        {
+            _error = "Escribe tu cédula y tu clave.";
+            return;
+        }
+
+        _cargando = true;
+        var resultado = await Api.IniciarSesionAsync(_datos.Cedula, _datos.Clave);
+        _cargando = false;
+        if (!resultado.Exito)
+        {
+            _error = resultado.Error;
+            return;
+        }
+
+        _datos.Clave = "";
+        await Sesion.IniciarAsync(resultado.Valor!);
+        Nav.NavigateTo(Destino, replace: true);
+    }
+}

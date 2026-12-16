@@ -8,6 +8,7 @@ App interna de **Aliadas Cargo S.A.S.** para asignar auxiliares a los servicios,
 |---|---|
 | `AsiserApp` | App en .NET MAUI (XAML + MVVM con CommunityToolkit.Mvvm). Android es la plataforma principal; también compila para Windows. |
 | `AsiserApp.Api` | API REST en ASP.NET Core 9 con Entity Framework Core y MariaDB (Pomelo). |
+| `AsiserApp.Web` | Versión web en Blazor WebAssembly (`https://aliadasasiser.tech`). Usa la misma API, el mismo inicio de sesión y `AsiserApp.Shared`. |
 | `AsiserApp.Shared` | DTOs, permisos por rol y reglas compartidas entre la app y la API. |
 
 ## Funciones principales
@@ -80,6 +81,16 @@ dotnet publish AsiserApp.Api/AsiserApp.Api.csproj -c Release -r linux-x64 --self
 
 Copiar el contenido de `publicar-api` a `/var/www/asiser` en el servidor y reiniciar con `systemctl restart asiser`. Las migraciones pendientes se aplican al iniciar.
 
+Para publicar la versión web:
+
+```powershell
+dotnet publish AsiserApp.Web/AsiserApp.Web.csproj -c Release -o publicar-web
+```
+
+Copiar el contenido de `publicar-web/wwwroot` a `/var/www/asiser-web` en el servidor. Nginx sirve la web en la raíz del dominio y la API en `/api`; no hace falta reiniciar nada.
+
+En desarrollo, la web apunta a la API local (`wwwroot/appsettings.Development.json`).
+
 ## Generar el APK
 
 El APK se firma con la llave de Aliadas Cargo, que **no** está en el repositorio (se guarda aparte, con respaldo). Todas las versiones deben firmarse con la misma llave o Android no deja actualizar la app.
@@ -93,4 +104,4 @@ El script pide la contraseña de la llave (o la toma de la variable `ASISER_FIRM
 ## Pendiente para producción
 
 - Copias de seguridad fuera del VPS (backups de Hostinger o almacenamiento externo).
-- Versión web para usar desde el navegador.
+- Versión web: hoy tiene inicio de sesión, menú por rol y Servicios (lista y detalle, solo consulta). Faltan las demás pantallas y las acciones (programar, aprobar, etc.).

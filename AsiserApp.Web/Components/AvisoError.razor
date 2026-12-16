@@ -1,0 +1,15 @@
+@if (!string.IsNullOrEmpty(Mensaje))
+{
+    <div class="aviso aviso-error" role="alert">
+        <span>@Mensaje</span>
+        @if (Reintentar.HasDelegate)
+        {
+            <button class="boton boton-secundario" @onclick="Reintentar">Reintentar</button>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public string? Mensaje { get; set; }
+    [Parameter] public EventCallback Reintentar { get; set; }
+}

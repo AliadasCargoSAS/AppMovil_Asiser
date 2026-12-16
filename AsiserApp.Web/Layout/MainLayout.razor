@@ -1,0 +1,107 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject Sesion Sesion
+@inject NavigationManager Nav
+
+@if (Sesion.Activa)
+{
+    <div class="marco @(_menuAbierto ? "menu-abierto" : "")">
+        <header class="barra-superior">
+            <button class="boton-icono" @onclick="AlternarMenu" aria-label="Abrir menú" aria-expanded="@_menuAbierto">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+            </button>
+            <img src="img/logo_simbolo.png" alt="" class="logo-mini" />
+            <span class="barra-titulo">AsiserApp</span>
+        </header>
+
+        <nav class="menu" aria-label="Menú principal">
+            <div class="menu-marca">
+                <img src="img/logo_completo.png" alt="Aliadas Cargo" />
+            </div>
+
+            <ul class="menu-lista">
+                @foreach (var opcion in Opciones.Where(o => o.Permiso is null || Sesion.Puede(o.Permiso.Value)))
+                {
+                    <li>
+                        @if (opcion.Lista)
+                        {
+                            <NavLink class="menu-enlace" href="@opcion.Ruta" @onclick="CerrarMenu">
+                                <span>@opcion.Texto</span>
+                            </NavLink>
+                        }
+                        else
+                        {
+                            <span class="menu-enlace menu-pronto" title="Disponible en la app del celular. Llega pronto a la web.">
+                                <span>@opcion.Texto</span>
+                                <span class="etiqueta-pronto">Pronto</span>
+                            </span>
+                        }
+                    </li>
+                }
+            </ul>
+
+            <div class="menu-usuario">
+                <div class="avatar" aria-hidden="true">@Iniciales</div>
+                <div class="menu-usuario-datos">
+                    <strong>@Sesion.Usuario!.Nombres</strong>
+                    <span>@Sesion.Rol.Nombre()</span>
+                </div>
+                <button class="boton boton-texto" @onclick="SalirAsync">Cerrar sesión</button>
+            </div>
+        </nav>
+
+        <div class="velo" @onclick="CerrarMenu"></div>
+
+        <main class="contenido">
+            @Body
+        </main>
+    </div>
+}
+
+@code {
+    private bool _menuAbierto;
+
+    private sealed record Opcion(string Texto, string Ruta, Permiso? Permiso, bool Lista);
+
+    // Lista = ya funciona en la web. Las demás están en la app del celular y se irán agregando.
+    private static readonly Opcion[] Opciones =
+    [
+        new("Servicios", "servicios", null, true),
+        new("Calendario", "calendario", null, false),
+        new("Recargos", "recargos", null, false),
+        new("Usuarios", "usuarios", Permiso.GestionarUsuarios, false),
+        new("Clientes", "clientes", Permiso.GestionarServicios, false),
+        new("Informes en Excel", "informes", Permiso.DescargarInformes, false),
+        new("Reglas de recargo", "reglas", Permiso.ConfigurarRecargos, false),
+        new("Recargos completos", "recargos-completos", Permiso.VerRecargosCompletos, false)
+    ];
+
+    private string Iniciales => string.Concat((Sesion.Usuario?.Nombres ?? "")
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+
+    protected override void OnInitialized()
+    {
+        Sesion.Cambio += AlCambiarSesion;
+        if (!Sesion.Activa) IrALogin();
+    }
+
+    private void AlCambiarSesion()
+    {
+        if (!Sesion.Activa) IrALogin();
+        else StateHasChanged();
+    }
+
+    private void IrALogin()
+    {
+        var relativa = Nav.ToBaseRelativePath(Nav.Uri);
+        var volver = string.IsNullOrEmpty(relativa) || relativa.StartsWith("login") ? "" : "?volver=" + Uri.EscapeDataString(relativa);
+        Nav.NavigateTo("login" + volver, replace: true);
+    }
+
+    private void AlternarMenu() => _menuAbierto = !_menuAbierto;
+    private void CerrarMenu() => _menuAbierto = false;
+
+    private Task SalirAsync() => Sesion.CerrarAsync();
+
+    public void Dispose() => Sesion.Cambio -= AlCambiarSesion;
+}

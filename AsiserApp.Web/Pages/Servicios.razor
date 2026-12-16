@@ -1,0 +1,220 @@
+@page "/servicios"
+@inject ApiCliente Api
+@inject Sesion Sesion
+@inject NavigationManager Nav
+
+<PageTitle>Servicios · Aliadas Cargo</PageTitle>
+
+<div class="encabezado-pagina">
+    <div>
+        <h1>Servicios</h1>
+        <p class="texto-ayuda">@Subtitulo</p>
+    </div>
+    <button class="boton boton-secundario" @onclick="CargarAsync" disabled="@_cargando">Actualizar</button>
+</div>
+
+<section class="tarjeta filtros" aria-label="Filtros">
+    <div class="filtros-fila">
+        <div class="grupo-chips" role="group" aria-label="Periodo">
+            @foreach (var p in Periodos)
+            {
+                <button class="chip @(p == _periodo ? "chip-activo" : "")" aria-pressed="@(p == _periodo)"
+                        @onclick="() => ElegirPeriodoAsync(p)">@p</button>
+            }
+        </div>
+        @if (_periodo == "Personalizado")
+        {
+            <div class="rango-fechas">
+                <label class="campo campo-compacto">
+                    <span class="campo-etiqueta">Desde</span>
+                    <input type="date" class="campo-entrada" @bind="_desde" @bind:after="CargarAsync" />
+                </label>
+                <label class="campo campo-compacto">
+                    <span class="campo-etiqueta">Hasta</span>
+                    <input type="date" class="campo-entrada" @bind="_hasta" @bind:after="CargarAsync" />
+                </label>
+            </div>
+        }
+    </div>
+
+    <div class="filtros-fila">
+        <div class="grupo-chips" role="group" aria-label="Estado">
+            <button class="chip @(_estado is null ? "chip-activo" : "")" aria-pressed="@(_estado is null)"
+                    @onclick="() => _estado = null">Todos <span class="chip-numero">@_todos.Count</span></button>
+            @foreach (var estado in EstadosVisibles)
+            {
+                var cantidad = _todos.Count(s => s.Estado == estado);
+                <button class="chip @(_estado == estado ? "chip-activo" : "")" aria-pressed="@(_estado == estado)"
+                        @onclick="() => _estado = estado">@estado.Nombre() <span class="chip-numero">@cantidad</span></button>
+            }
+        </div>
+        <label class="buscador">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+            <input type="search" placeholder="Cliente, ciudad, orden, N.º o auxiliar" aria-label="Buscar servicios"
+                   @bind="_buscar" @bind:event="oninput" />
+        </label>
+    </div>
+</section>
+
+<AvisoError Mensaje="@_error" Reintentar="CargarAsync" />
+
+@if (_cargando && _todos.Count == 0)
+{
+    <div class="tarjeta">
+        @for (var i = 0; i < 6; i++)
+        {
+            <div class="esqueleto-fila"></div>
+        }
+    </div>
+}
+else if (_error is null && Filas.Count == 0)
+{
+    <EstadoVacio Titulo="Sin servicios" Mensaje="@MensajeVacio" />
+}
+else if (Filas.Count > 0)
+{
+    <div class="tarjeta tabla-contenedor">
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th scope="col">N.º</th>
+                    <th scope="col">Estado</th>
+                    <th scope="col">Cliente</th>
+                    <th scope="col">Ciudad</th>
+                    <th scope="col">Orden</th>
+                    <th scope="col">Horario</th>
+                    <th scope="col">Auxiliares</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Filas)
+                {
+                    <tr class="fila-enlace" tabindex="0" @onclick="() => Abrir(s.Id)" @onkeydown="e => AlTeclear(e, s.Id)">
+                        <td data-titulo="N.º" class="celda-numero">#@s.Id</td>
+                        <td data-titulo="Estado"><EtiquetaEstado Estado="s.Estado" /></td>
+                        <td data-titulo="Cliente" class="celda-principal">@s.Cliente</td>
+                        <td data-titulo="Ciudad">@s.Ciudad</td>
+                        <td data-titulo="Orden">@s.OrdenServicio</td>
+                        <td data-titulo="Horario">@Formato.Horario(s.InicioProgramado, s.FinProgramado)</td>
+                        <td data-titulo="Auxiliares">
+                            <span class="@(s.Auxiliares.Count < s.AuxiliaresRequeridos ? "texto-alerta" : "")">
+                                @s.Auxiliares.Count de @s.AuxiliaresRequeridos
+                            </span>
+                            @if (s.Auxiliares.Count > 0)
+                            {
+                                <span class="texto-ayuda celda-nombres">@string.Join(", ", s.Auxiliares)</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (_total > _todos.Count)
+    {
+        <p class="texto-ayuda">Se muestran los primeros @_todos.Count de @_total. Elige un periodo más corto para ver el resto.</p>
+    }
+}
+
+@code {
+    private static readonly string[] Periodos = ["Todos", "Hoy", "Esta semana", "Este mes", "Personalizado"];
+
+    private List<ServicioResumen> _todos = [];
+    private int _total;
+    private string _periodo = "Todos";
+    private DateTime _desde = Formato.AhoraColombia.Date;
+    private DateTime _hasta = Formato.AhoraColombia.Date.AddDays(7);
+    private EstadoServicio? _estado;
+    private string _buscar = "";
+    private string? _error;
+    private bool _cargando;
+
+    // El borrador (Planeado) solo lo ve quien gestiona servicios, igual que en el celular.
+    private IEnumerable<EstadoServicio> EstadosVisibles => Enum.GetValues<EstadoServicio>()
+        .Where(e => e != EstadoServicio.Planeado || Sesion.Puede(Permiso.GestionarServicios))
+        .OrderBy(Orden);
+
+    private static int Orden(EstadoServicio e) => e switch
+    {
+        EstadoServicio.Planeado => 0, EstadoServicio.Asignado => 1, EstadoServicio.EnCurso => 2,
+        EstadoServicio.Cerrado => 3, EstadoServicio.Aprobado => 4, EstadoServicio.Fallido => 5, _ => 6
+    };
+
+    private string Subtitulo => Sesion.Puede(Permiso.VerTodosLosServicios)
+        ? "Todos los servicios de la operación."
+        : "Los servicios en los que estás asignado.";
+
+    private string MensajeVacio => _todos.Count == 0
+        ? "No hay servicios en este periodo."
+        : "Ningún servicio coincide con el estado o la búsqueda.";
+
+    private List<ServicioResumen> Filas
+    {
+        get
+        {
+            var texto = Normalizar(_buscar);
+            return _todos
+                .Where(s => _estado is null || s.Estado == _estado)
+                .Where(s => texto.Length == 0 || Normalizar(
+                    $"#{s.Id} {s.Id} {s.Cliente} {s.Ciudad} {s.OrdenServicio} {string.Join(' ', s.Auxiliares)}").Contains(texto))
+                .ToList();
+        }
+    }
+
+    protected override Task OnInitializedAsync() => CargarAsync();
+
+    private Task ElegirPeriodoAsync(string periodo)
+    {
+        _periodo = periodo;
+        return CargarAsync();
+    }
+
+    private (DateTimeOffset? Desde, DateTimeOffset? Hasta) Rango()
+    {
+        var hoy = Formato.AhoraColombia.Date;
+        var offset = TimeSpan.FromHours(-5);
+        DateTimeOffset Dia(DateTime d) => new(d.Date, offset);
+        return _periodo switch
+        {
+            "Hoy" => (Dia(hoy), Dia(hoy.AddDays(1))),
+            "Esta semana" => (Dia(hoy.AddDays(-(((int)hoy.DayOfWeek + 6) % 7))), Dia(hoy.AddDays(-(((int)hoy.DayOfWeek + 6) % 7) + 7))),
+            "Este mes" => (Dia(new DateTime(hoy.Year, hoy.Month, 1)), Dia(new DateTime(hoy.Year, hoy.Month, 1).AddMonths(1))),
+            "Personalizado" => (Dia(_desde), Dia(_hasta.AddDays(1))),
+            _ => (null, null)
+        };
+    }
+
+    private async Task CargarAsync()
+    {
+        if (_periodo == "Personalizado" && _hasta < _desde)
+        {
+            _error = "La fecha final debe ser igual o posterior a la inicial.";
+            return;
+        }
+
+        _cargando = true;
+        _error = null;
+        var (desde, hasta) = Rango();
+        var resultado = await Api.ListarServiciosAsync(desde, hasta, null);
+        _cargando = false;
+        if (!resultado.Exito)
+        {
+            _error = resultado.Error;
+            return;
+        }
+        _todos = resultado.Valor!.Items.ToList();
+        _total = resultado.Valor.Total;
+    }
+
+    private void Abrir(int id) => Nav.NavigateTo($"servicios/{id}");
+
+    private void AlTeclear(KeyboardEventArgs e, int id)
+    {
+        if (e.Key is "Enter" or " ") Abrir(id);
+    }
+
+    private static string Normalizar(string texto) => new string(texto.Trim().ToLowerInvariant()
+        .Normalize(System.Text.NormalizationForm.FormD)
+        .Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark)
+        .ToArray());
+}

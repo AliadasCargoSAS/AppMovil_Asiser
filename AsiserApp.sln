@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AsiserApp.Shared", "AsiserA
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AsiserApp.Api", "AsiserApp.Api\AsiserApp.Api.csproj", "{3C5AEFE4-0F5B-4AC3-B949-058832B7AB36}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AsiserApp.Web", "AsiserApp.Web\AsiserApp.Web.csproj", "{11F05B9F-0D04-423C-91EB-91E25A731820}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -55,6 +57,18 @@ Global
 		{3C5AEFE4-0F5B-4AC3-B949-058832B7AB36}.Release|x64.Build.0 = Release|Any CPU
 		{3C5AEFE4-0F5B-4AC3-B949-058832B7AB36}.Release|x86.ActiveCfg = Release|Any CPU
 		{3C5AEFE4-0F5B-4AC3-B949-058832B7AB36}.Release|x86.Build.0 = Release|Any CPU
+		{11F05B9F-0D04-423C-91EB-91E25A731820}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{11F05B9F-0D04-423C-91EB-91E25A731820}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{11F05B9F-0D04-423C-91EB-91E25A731820}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{11F05B9F-0D04-423C-91EB-91E25A731820}.Debug|x64.Build.0 = Debug|Any CPU
+		{11F05B9F-0D04-423C-91EB-91E25A731820}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{11F05B9F-0D04-423C-91EB-91E25A731820}.Debug|x86.Build.0 = Debug|Any CPU
+		{11F05B9F-0D04-423C-91EB-91E25A731820}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{11F05B9F-0D04-423C-91EB-91E25A731820}.Release|Any CPU.Build.0 = Release|Any CPU
+		{11F05B9F-0D04-423C-91EB-91E25A731820}.Release|x64.ActiveCfg = Release|Any CPU
+		{11F05B9F-0D04-423C-91EB-91E25A731820}.Release|x64.Build.0 = Release|Any CPU
+		{11F05B9F-0D04-423C-91EB-91E25A731820}.Release|x86.ActiveCfg = Release|Any CPU
+		{11F05B9F-0D04-423C-91EB-91E25A731820}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

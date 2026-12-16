@@ -1,0 +1,12 @@
+<div class="estado-vacio">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v12H4zM8 7V5h8v2M4 12h16" /></svg>
+    <h2>@Titulo</h2>
+    <p>@Mensaje</p>
+    @ChildContent
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Titulo { get; set; } = "";
+    [Parameter] public string? Mensaje { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

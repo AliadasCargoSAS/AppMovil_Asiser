@@ -1,0 +1,14 @@
+<Router AppAssembly="@typeof(App).Assembly">
+    <Found Context="routeData">
+        <RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+        <FocusOnNavigate RouteData="@routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <PageTitle>Página no encontrada · Aliadas Cargo</PageTitle>
+        <LayoutView Layout="@typeof(MainLayout)">
+            <EstadoVacio Titulo="Página no encontrada" Mensaje="La dirección no existe. Vuelve a la lista de servicios.">
+                <a class="boton boton-primario" href="servicios">Ir a servicios</a>
+            </EstadoVacio>
+        </LayoutView>
+    </NotFound>
+</Router>
